@@ -1,0 +1,15 @@
+model_name: meta-llama/Llama-2-7b-hf
+max_length: 1024
+selected_layers:
+  - 12
+  - 16
+  - 20
+  - 24
+  - 28
+feature_output_path: outputs/features/llama2_7b_scan.jsonl
+detector_config:
+  aggregation: topk_mean
+  threshold: 0.6
+  top_k: 5
+  normalize_scores: true
+seed: 42

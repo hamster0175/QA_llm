@@ -1,0 +1,14 @@
+model_name: detector-only
+max_length: 1
+selected_layers:
+  - 0
+feature_output_path: outputs/checkpoints/logistic_regression.pt
+detector_config:
+  detector_type: logistic_regression
+  logistic_regression:
+    lr: 0.01
+    epochs: 100
+    class_weight: 1.0
+    ranking_gamma: 0.2
+    ranking_weight: 1.0
+seed: 42

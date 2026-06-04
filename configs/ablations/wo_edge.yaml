@@ -1,0 +1,23 @@
+model_name: debug/mock-model
+max_length: 256
+selected_layers:
+  - 4
+  - 8
+  - 12
+feature_output_path: outputs/ablations/wo_edge/features.npz
+detector_config:
+  ablation_name: wo_generation_edge_sensitivity
+  answer_mask_mode: factual
+  include_layer_ce: true
+  include_token_ce: true
+  include_margin_features: true
+  include_edge_features: false
+  enable_edge_sensitivity: false
+  mlp:
+    hidden_dims:
+      - 128
+      - 64
+    dropout: 0.1
+    lr: 0.001
+    epochs: 20
+seed: 42

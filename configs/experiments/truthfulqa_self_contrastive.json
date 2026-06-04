@@ -1,0 +1,50 @@
+{
+  "experiment_name": "truthfulqa_self_contrastive",
+  "selected_model": "llama3_2_3b_all_layers",
+  "model_configs": {
+    "tiny_gpt2": "configs/models/tiny_gpt2.json",
+    "llama3_2_3b": "configs/models/llama3_2_3b.json",
+    "llama3_2_3b_all_layers": "configs/models/llama3_2_3b_all_layers.json"
+  },
+  "detector": {
+    "configs": {
+      "logistic_regression": "configs/detector_logreg.yaml",
+      "mlp": "configs/detector.yaml"
+    }
+  },
+  "method": "self_contrastive_no_edge_no_margin",
+  "feature_selection": {
+    "use_scoring": true,
+    "use_layer": true,
+    "use_token": true,
+    "use_edge": false,
+    "use_margin": false
+  },
+  "dataset": {
+    "name": "truthfulqa_self_contrastive",
+    "subtype": "model_generated_mutated",
+    "raw_path": "data/data_raw/TruthfulQA.csv",
+    "processed_dir": "data/truthfulqa_self_contrastive",
+    "test_size": 0.2,
+    "split_seed": 42,
+    "overwrite_splits": false
+  },
+  "stages": {
+    "preprocess": false,
+    "extract_features": true,
+    "update_layer_features": false,
+    "train": true,
+    "test": true
+  },
+  "outputs": {
+    "feature_root": "outputs/features",
+    "checkpoint_root": "outputs/checkpoints",
+    "result_root": "outputs/results"
+  },
+  "runtime": {
+    "device": "cpu",
+    "dtype": "auto",
+    "resume_features": true,
+    "overwrite_features": false
+  }
+}

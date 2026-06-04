@@ -1,0 +1,17 @@
+model_name: detector-only
+max_length: 1
+selected_layers:
+  - 0
+feature_output_path: outputs/checkpoints/mlp.pt
+detector_config:
+  mlp:
+    hidden_dims:
+      - 128
+      - 64
+    dropout: 0.1
+    lr: 0.001
+    epochs: 20
+    class_weight: 1.0
+    ranking_gamma: 0.2
+    ranking_weight: 1.0
+seed: 42

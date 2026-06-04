@@ -1,0 +1,11 @@
+model_name: sshleifer/tiny-gpt2
+max_length: 256
+selected_layers:
+  - 0
+  - 1
+feature_output_path: outputs/features/debug_features.jsonl
+detector_config:
+  aggregation: mean
+  threshold: 0.5
+  use_reference_overlap: true
+seed: 42

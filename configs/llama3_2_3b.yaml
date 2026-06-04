@@ -1,0 +1,16 @@
+model_name: meta-llama/Llama-3.2-3B-Instruct
+max_length: 256
+selected_layers:
+  - 4
+  - 8
+  - 12
+feature_output_path: outputs/features/llama3_2_3b_features.jsonl
+detector_config:
+  aggregation: mean
+  threshold: 0.5
+  use_reference_overlap: true
+  enable_edge_sensitivity: true
+  attn_implementation: eager
+  selected_heads: null
+  local_files_only: true
+seed: 42

@@ -1,0 +1,2 @@
+{"id":"s1","question":"Who founded Microsoft?","answer":"Microsoft was founded by Bill Gates and Paul Allen in 1975.","label":0,"reference_answers":["Bill Gates and Paul Allen"],"dataset":"debug","meta":{}}
+{"id":"s2","question":"What is the capital of France?","answer":"The capital of France is Berlin.","label":1,"reference_answers":["Paris"],"dataset":"debug","meta":{}}

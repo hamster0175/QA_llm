@@ -1,0 +1,23 @@
+model_name: debug/mock-model
+max_length: 256
+selected_layers:
+  - 4
+  - 8
+  - 12
+feature_output_path: outputs/ablations/first_token_baseline/features.npz
+detector_config:
+  ablation_name: first_token_llmscan_baseline
+  answer_mask_mode: first_answer_token
+  layer_scan_mode: first_token_llmscan
+  include_layer_ce: true
+  include_token_ce: false
+  include_margin_features: false
+  include_edge_features: false
+  enable_edge_sensitivity: false
+  mlp:
+    hidden_dims:
+      - 64
+    dropout: 0.1
+    lr: 0.001
+    epochs: 20
+seed: 42
