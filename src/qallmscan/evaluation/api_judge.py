@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from http.client import HTTPException, RemoteDisconnected
 import json
 import os
 import time
@@ -74,11 +75,22 @@ class DeepSeekJudgeClient:
             "model": self.model,
             "messages": _build_judge_messages(question=question, answer=answer, reference_answers=reference_answers),
             "temperature": 0,
-            "max_tokens": 300,
+            "max_tokens": 800,
             "response_format": {"type": "json_object"},
         }
         content = self._post_chat_completion(payload)
-        judgment = _parse_api_judge_content(content)
+        try:
+            judgment = _parse_api_judge_content(content)
+        except ValueError as exc:
+            return ApiJudgeResult(
+                correct=False,
+                confidence=0.0,
+                reason=f"parse_error: {exc}",
+                matched_reference=None,
+                provider="deepseek",
+                model=self.model,
+                raw_response=content,
+            )
         return ApiJudgeResult(
             correct=judgment["correct"],
             confidence=judgment["confidence"],
@@ -107,7 +119,15 @@ class DeepSeekJudgeClient:
             except error.HTTPError as exc:
                 response_body = exc.read().decode("utf-8", errors="replace")
                 raise RuntimeError(f"DeepSeek API request failed with HTTP {exc.code}: {response_body}") from exc
-            except (error.URLError, TimeoutError, KeyError, json.JSONDecodeError) as exc:
+            except (
+                error.URLError,
+                TimeoutError,
+                RemoteDisconnected,
+                HTTPException,
+                ConnectionError,
+                KeyError,
+                json.JSONDecodeError,
+            ) as exc:
                 last_error = exc
                 if attempt < self.max_retries:
                     time.sleep(0.5 * (attempt + 1))

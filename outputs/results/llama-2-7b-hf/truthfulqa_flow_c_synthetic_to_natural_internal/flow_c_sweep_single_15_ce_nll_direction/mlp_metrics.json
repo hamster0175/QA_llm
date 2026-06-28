@@ -1,0 +1,60 @@
+{
+  "overall": {
+    "auroc": 0.4755295836376917,
+    "auprc": 0.5277633700863852,
+    "f1": 0.5806451612903226,
+    "accuracy": 0.47297297297297297,
+    "precision": 0.48214285714285715,
+    "recall": 0.7297297297297297,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.4755295836376917,
+    "auprc": 0.5277633700863852,
+    "f1": 0.6666666666666666,
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "threshold": 0.0
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.4755295836376917,
+    "auprc": 0.5277633700863852,
+    "f1": 0.39285714285714285,
+    "accuracy": 0.5405405405405406,
+    "precision": 0.5789473684210527,
+    "recall": 0.2972972972972973,
+    "threshold": 0.52
+  },
+  "pair_level": {
+    "pair_accuracy": 0.0,
+    "num_pairs": 0.0,
+    "num_ties": 0.0,
+    "mean_score_margin": 0.0
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.4755295836376917,
+    "by_feature": {
+      "direction.layer_projection": 0.07962016070124178,
+      "direction.global_projection": 0.0387143900657414,
+      "direction.global_cosine": 0.014609203798392922,
+      "layer.ce_nll.layer_15": -0.008035062089116252,
+      "direction.layer_cosine": -0.035792549306062904
+    },
+    "by_group": {
+      "direction": 0.06501095690284875,
+      "layer": 0.020452885317750136
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_deepseek_labeled": {
+      "auroc": 0.4755295836376917,
+      "auprc": 0.5277633700863852,
+      "f1": 0.5806451612903226,
+      "accuracy": 0.47297297297297297,
+      "precision": 0.48214285714285715,
+      "recall": 0.7297297297297297,
+      "threshold": 0.5
+    }
+  }
+}

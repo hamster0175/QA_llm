@@ -1,0 +1,21 @@
+{
+  "features_path": "outputs/features/llama-2-7b-hf/truthfulqa_online_generation_full/online/test_heuristic.npz",
+  "generations_path": "outputs/generations/truthfulqa_online_generation_full.jsonl",
+  "num_generations": 74,
+  "num_feature_rows": 1177,
+  "feature_dim": 178,
+  "feature_label_counts_heuristic": {
+    "1": 873,
+    "0": 304
+  },
+  "generation_heuristic_correct_counts": {
+    "False": 55,
+    "True": 19
+  },
+  "step_rows_per_question": {
+    "16": 73,
+    "9": 1
+  },
+  "capture_every": 4,
+  "max_new_tokens": 64
+}

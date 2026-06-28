@@ -1,8 +1,0 @@
-{
-  "name": "sshleifer/tiny-gpt2",
-  "max_length": 256,
-  "selected_layers": [0, 1],
-  "extraction": {
-    "enable_edge_sensitivity": false
-  }
-}

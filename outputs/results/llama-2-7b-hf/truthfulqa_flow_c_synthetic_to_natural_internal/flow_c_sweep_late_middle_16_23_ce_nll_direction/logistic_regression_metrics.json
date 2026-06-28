@@ -1,0 +1,67 @@
+{
+  "overall": {
+    "auroc": 0.4952520087655223,
+    "auprc": 0.49560472031066927,
+    "f1": 0.36363636363636365,
+    "accuracy": 0.527027027027027,
+    "precision": 0.5555555555555556,
+    "recall": 0.2702702702702703,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.4952520087655223,
+    "auprc": 0.49560472031066927,
+    "f1": 0.6851851851851851,
+    "accuracy": 0.5405405405405406,
+    "precision": 0.5211267605633803,
+    "recall": 1.0,
+    "threshold": 0.18
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.4952520087655223,
+    "auprc": 0.49560472031066927,
+    "f1": 0.6851851851851851,
+    "accuracy": 0.5405405405405406,
+    "precision": 0.5211267605633803,
+    "recall": 1.0,
+    "threshold": 0.18
+  },
+  "pair_level": {
+    "pair_accuracy": 0.0,
+    "num_pairs": 0.0,
+    "num_ties": 0.0,
+    "mean_score_margin": 0.0
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.4952520087655223,
+    "by_feature": {
+      "layer.ce_nll.layer_16": 0.05551497443389336,
+      "layer.ce_nll.layer_21": 0.017531044558071585,
+      "layer.ce_nll.layer_17": 0.0007304601899196794,
+      "layer.ce_nll.layer_23": -0.0021913805697589273,
+      "layer.ce_nll.layer_20": -0.0036523009495982306,
+      "direction.global_cosine": -0.007304601899196517,
+      "direction.global_projection": -0.013148283418553619,
+      "layer.ce_nll.layer_18": -0.01314828341855373,
+      "layer.ce_nll.layer_22": -0.018991964937910943,
+      "direction.layer_projection": -0.02045288531775019,
+      "direction.layer_cosine": -0.024835646457268157,
+      "layer.ce_nll.layer_19": -0.07231555880204527
+    },
+    "by_group": {
+      "layer": 0.00803506208911614,
+      "direction": -0.00803506208911614
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_deepseek_labeled": {
+      "auroc": 0.4952520087655223,
+      "auprc": 0.49560472031066927,
+      "f1": 0.36363636363636365,
+      "accuracy": 0.527027027027027,
+      "precision": 0.5555555555555556,
+      "recall": 0.2702702702702703,
+      "threshold": 0.5
+    }
+  }
+}

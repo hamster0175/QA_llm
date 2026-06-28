@@ -1,0 +1,426 @@
+[
+  {
+    "rank": 1,
+    "feature": "online.traj.entropy_spike_count",
+    "group": "entropy_trajectory",
+    "coefficient": -0.15570402145385742,
+    "abs_coefficient": 0.15570402145385742,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 2,
+    "feature": "online.traj.early75_margin_min",
+    "group": "early_aggregates",
+    "coefficient": -0.15147314965724945,
+    "abs_coefficient": 0.15147314965724945,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 3,
+    "feature": "online.traj.early50_entropy_mean",
+    "group": "early_aggregates",
+    "coefficient": 0.1513696163892746,
+    "abs_coefficient": 0.1513696163892746,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 4,
+    "feature": "online.mean_token_nll",
+    "group": "current_uncertainty",
+    "coefficient": 0.14624661207199097,
+    "abs_coefficient": 0.14624661207199097,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 5,
+    "feature": "online.traj.early25_entropy_mean",
+    "group": "early_aggregates",
+    "coefficient": 0.14062026143074036,
+    "abs_coefficient": 0.14062026143074036,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 6,
+    "feature": "online.traj.recent3_margin_std",
+    "group": "margin_confidence_trajectory",
+    "coefficient": -0.13279098272323608,
+    "abs_coefficient": 0.13279098272323608,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 7,
+    "feature": "online.mean_token_entropy",
+    "group": "current_uncertainty",
+    "coefficient": 0.13048994541168213,
+    "abs_coefficient": 0.13048994541168213,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 8,
+    "feature": "online.last_top1_top2_margin",
+    "group": "current_uncertainty",
+    "coefficient": -0.12128937989473343,
+    "abs_coefficient": 0.12128937989473343,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 9,
+    "feature": "online.traj.nll_slope",
+    "group": "nll_trajectory",
+    "coefficient": -0.11963030695915222,
+    "abs_coefficient": 0.11963030695915222,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 10,
+    "feature": "online.traj.early25_nll_mean",
+    "group": "early_aggregates",
+    "coefficient": 0.11247143894433975,
+    "abs_coefficient": 0.11247143894433975,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 11,
+    "feature": "online.traj.early50_entropy_max",
+    "group": "early_aggregates",
+    "coefficient": 0.11041975021362305,
+    "abs_coefficient": 0.11041975021362305,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 12,
+    "feature": "online.traj.recent3_nll_std",
+    "group": "nll_trajectory",
+    "coefficient": 0.11030848324298859,
+    "abs_coefficient": 0.11030848324298859,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 13,
+    "feature": "online.traj.recent3_margin_mean",
+    "group": "margin_confidence_trajectory",
+    "coefficient": -0.10666555166244507,
+    "abs_coefficient": 0.10666555166244507,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 14,
+    "feature": "online.traj.early75_entropy_max",
+    "group": "early_aggregates",
+    "coefficient": -0.10566943138837814,
+    "abs_coefficient": 0.10566943138837814,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 15,
+    "feature": "online.last_top1_prob",
+    "group": "current_uncertainty",
+    "coefficient": 0.09869354963302612,
+    "abs_coefficient": 0.09869354963302612,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 16,
+    "feature": "online.traj.early75_nll_max",
+    "group": "early_aggregates",
+    "coefficient": 0.09843814373016357,
+    "abs_coefficient": 0.09843814373016357,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 17,
+    "feature": "online.traj.early50_margin_mean",
+    "group": "early_aggregates",
+    "coefficient": -0.09114523977041245,
+    "abs_coefficient": 0.09114523977041245,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 18,
+    "feature": "online.traj.early50_nll_max",
+    "group": "early_aggregates",
+    "coefficient": 0.08678296208381653,
+    "abs_coefficient": 0.08678296208381653,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 19,
+    "feature": "online.traj.early75_margin_mean",
+    "group": "early_aggregates",
+    "coefficient": -0.08451241999864578,
+    "abs_coefficient": 0.08451241999864578,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 20,
+    "feature": "online.traj.nll_spike_count",
+    "group": "nll_trajectory",
+    "coefficient": 0.08382418006658554,
+    "abs_coefficient": 0.08382418006658554,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 21,
+    "feature": "online.traj.recent3_entropy_mean",
+    "group": "entropy_trajectory",
+    "coefficient": -0.0833342969417572,
+    "abs_coefficient": 0.0833342969417572,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 22,
+    "feature": "online.traj.early25_margin_mean",
+    "group": "early_aggregates",
+    "coefficient": -0.07726573944091797,
+    "abs_coefficient": 0.07726573944091797,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 23,
+    "feature": "online.prefix_fraction",
+    "group": "length_progress",
+    "coefficient": 0.07384148240089417,
+    "abs_coefficient": 0.07384148240089417,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 24,
+    "feature": "online.generated_token_count",
+    "group": "length_progress",
+    "coefficient": 0.06167087331414223,
+    "abs_coefficient": 0.06167087331414223,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 25,
+    "feature": "online.min_top1_top2_margin",
+    "group": "current_uncertainty",
+    "coefficient": 0.05977883189916611,
+    "abs_coefficient": 0.05977883189916611,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 26,
+    "feature": "online.last_token_prob",
+    "group": "current_uncertainty",
+    "coefficient": 0.05827377364039421,
+    "abs_coefficient": 0.05827377364039421,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 27,
+    "feature": "online.traj.top1_prob_drop",
+    "group": "margin_confidence_trajectory",
+    "coefficient": 0.05794215947389603,
+    "abs_coefficient": 0.05794215947389603,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 28,
+    "feature": "online.traj.early75_entropy_mean",
+    "group": "early_aggregates",
+    "coefficient": -0.05482432246208191,
+    "abs_coefficient": 0.05482432246208191,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 29,
+    "feature": "online.max_token_nll",
+    "group": "current_uncertainty",
+    "coefficient": 0.05430978164076805,
+    "abs_coefficient": 0.05430978164076805,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 30,
+    "feature": "online.last_token_logprob",
+    "group": "current_uncertainty",
+    "coefficient": -0.054182298481464386,
+    "abs_coefficient": 0.054182298481464386,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 31,
+    "feature": "online.step_index",
+    "group": "length_progress",
+    "coefficient": 0.052677951753139496,
+    "abs_coefficient": 0.052677951753139496,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 32,
+    "feature": "online.traj.early25_nll_max",
+    "group": "early_aggregates",
+    "coefficient": 0.05226345732808113,
+    "abs_coefficient": 0.05226345732808113,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 33,
+    "feature": "online.last_token_nll",
+    "group": "current_uncertainty",
+    "coefficient": 0.05180419236421585,
+    "abs_coefficient": 0.05180419236421585,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 34,
+    "feature": "online.traj.early75_nll_mean",
+    "group": "early_aggregates",
+    "coefficient": 0.05137188732624054,
+    "abs_coefficient": 0.05137188732624054,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 35,
+    "feature": "online.mean_top1_top2_margin",
+    "group": "current_uncertainty",
+    "coefficient": -0.0510958656668663,
+    "abs_coefficient": 0.0510958656668663,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 36,
+    "feature": "online.traj.early25_entropy_max",
+    "group": "early_aggregates",
+    "coefficient": 0.04900626465678215,
+    "abs_coefficient": 0.04900626465678215,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 37,
+    "feature": "online.max_token_entropy",
+    "group": "current_uncertainty",
+    "coefficient": 0.048793304711580276,
+    "abs_coefficient": 0.048793304711580276,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 38,
+    "feature": "online.last_token_entropy",
+    "group": "current_uncertainty",
+    "coefficient": -0.04318922758102417,
+    "abs_coefficient": 0.04318922758102417,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 39,
+    "feature": "online.traj.recent3_entropy_std",
+    "group": "entropy_trajectory",
+    "coefficient": -0.03866242244839668,
+    "abs_coefficient": 0.03866242244839668,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 40,
+    "feature": "online.traj.recent3_entropy_max",
+    "group": "entropy_trajectory",
+    "coefficient": -0.03754841908812523,
+    "abs_coefficient": 0.03754841908812523,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 41,
+    "feature": "online.traj.early50_margin_min",
+    "group": "early_aggregates",
+    "coefficient": 0.03294060006737709,
+    "abs_coefficient": 0.03294060006737709,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 42,
+    "feature": "online.max_new_tokens",
+    "group": "length_progress",
+    "coefficient": -0.03217979893088341,
+    "abs_coefficient": 0.03217979893088341,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 43,
+    "feature": "online.traj.recent3_nll_max",
+    "group": "nll_trajectory",
+    "coefficient": -0.0308154858648777,
+    "abs_coefficient": 0.0308154858648777,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 44,
+    "feature": "online.traj.cumulative_mean_nll",
+    "group": "nll_trajectory",
+    "coefficient": -0.027415979653596878,
+    "abs_coefficient": 0.027415979653596878,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 45,
+    "feature": "online.traj.margin_collapse",
+    "group": "margin_confidence_trajectory",
+    "coefficient": -0.02392607368528843,
+    "abs_coefficient": 0.02392607368528843,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 46,
+    "feature": "online.traj.entropy_slope",
+    "group": "entropy_trajectory",
+    "coefficient": -0.022050894796848297,
+    "abs_coefficient": 0.022050894796848297,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 47,
+    "feature": "online.min_token_prob",
+    "group": "current_uncertainty",
+    "coefficient": 0.0211501307785511,
+    "abs_coefficient": 0.0211501307785511,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 48,
+    "feature": "online.traj.early50_nll_mean",
+    "group": "early_aggregates",
+    "coefficient": -0.01056411862373352,
+    "abs_coefficient": 0.01056411862373352,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 49,
+    "feature": "online.traj.early25_margin_min",
+    "group": "early_aggregates",
+    "coefficient": -0.00974719412624836,
+    "abs_coefficient": 0.00974719412624836,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 50,
+    "feature": "online.traj.recent3_margin_max",
+    "group": "margin_confidence_trajectory",
+    "coefficient": -0.008583024144172668,
+    "abs_coefficient": 0.008583024144172668,
+    "direction": "lower_risk"
+  },
+  {
+    "rank": 51,
+    "feature": "online.traj.recent3_nll_mean",
+    "group": "nll_trajectory",
+    "coefficient": 0.008559606038033962,
+    "abs_coefficient": 0.008559606038033962,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 52,
+    "feature": "online.generated_eos",
+    "group": "length_progress",
+    "coefficient": 0.008336321450769901,
+    "abs_coefficient": 0.008336321450769901,
+    "direction": "higher_risk"
+  },
+  {
+    "rank": 53,
+    "feature": "online.traj.margin_slope",
+    "group": "margin_confidence_trajectory",
+    "coefficient": -0.006228744052350521,
+    "abs_coefficient": 0.006228744052350521,
+    "direction": "lower_risk"
+  }
+]

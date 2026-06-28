@@ -47,6 +47,10 @@ def select_feature_groups(records: list[dict[str, Any]], selection: dict[str, An
                 "layer": selection.get("use_layer", True),
                 "token": selection.get("use_token", True),
                 "edge": selection.get("use_edge", True),
+                "hidden": selection.get("use_hidden", False),
+                "uncertainty": selection.get("use_uncertainty", False),
+                "direction": selection.get("use_direction", False),
+                "online": selection.get("use_online", False),
             }.items()
             if enabled
         ]
@@ -74,14 +78,24 @@ def select_feature_groups(records: list[dict[str, Any]], selection: dict[str, An
 
 def _select_feature_indices(feature_names: list[str], selection: dict[str, Any]) -> list[int]:
     """Select feature indices by module prefix and optional fine-grained layer filters."""
+    include_names = _optional_name_set(selection.get("feature_names"))
+    exclude_names = _optional_name_set(selection.get("exclude_feature_names"))
     use_scoring = bool(selection.get("use_scoring", True))
     use_layer = bool(selection.get("use_layer", True))
     use_token = bool(selection.get("use_token", True))
     use_edge = bool(selection.get("use_edge", True))
+    use_hidden = bool(selection.get("use_hidden", False))
+    use_uncertainty = bool(selection.get("use_uncertainty", False))
+    use_direction = bool(selection.get("use_direction", False))
+    use_online = bool(selection.get("use_online", False))
     use_margin = bool(selection.get("use_margin", True))
 
     selected: list[int] = []
     for index, name in enumerate(feature_names):
+        if include_names is not None and name not in include_names:
+            continue
+        if exclude_names is not None and name in exclude_names:
+            continue
         if not use_margin and "margin" in name:
             continue
         if name.startswith("scoring.") and use_scoring:
@@ -93,6 +107,16 @@ def _select_feature_indices(feature_names: list[str], selection: dict[str, Any])
             selected.append(index)
         elif name.startswith("edge.") and use_edge:
             selected.append(index)
+        elif name.startswith("hidden.") and use_hidden:
+            if _include_hidden_feature(name=name, selection=selection):
+                selected.append(index)
+        elif name.startswith("uncertainty.") and use_uncertainty:
+            selected.append(index)
+        elif name.startswith("direction.") and use_direction:
+            selected.append(index)
+        elif name.startswith("online.") and use_online:
+            if _include_online_feature(name=name, selection=selection):
+                selected.append(index)
     return selected
 
 
@@ -119,6 +143,74 @@ def _include_layer_feature(name: str, selection: dict[str, Any], use_margin: boo
         return True
     return layer_idx in {int(item) for item in _as_list(allowed_layers)}
 
+
+
+def _include_hidden_feature(name: str, selection: dict[str, Any]) -> bool:
+    """Return whether one hidden-state feature passes training filters."""
+    metric = _hidden_metric_name(name)
+    allowed_metrics = selection.get("hidden_feature_types")
+    if allowed_metrics is not None and metric not in {str(item) for item in _as_list(allowed_metrics)}:
+        return False
+
+    layer_idx = _layer_index(name)
+    if layer_idx is None:
+        return True
+    allowed_layers = selection.get("hidden_layer_indices", selection.get("layer_indices"))
+    if allowed_layers is None:
+        return True
+    return layer_idx in {int(item) for item in _as_list(allowed_layers)}
+
+
+def _include_online_feature(name: str, selection: dict[str, Any]) -> bool:
+    """Return whether one online-generation feature passes training filters."""
+    if not name.startswith("online."):
+        raise ValueError(f"Invalid online feature name: {name}")
+    names = selection.get("online_feature_names")
+    if names is not None and name not in {f"online.{item}" if not str(item).startswith("online.") else str(item) for item in _as_list(names)}:
+        return False
+    excluded = selection.get("online_exclude_feature_names")
+    if excluded is not None and name in {f"online.{item}" if not str(item).startswith("online.") else str(item) for item in _as_list(excluded)}:
+        return False
+    groups = selection.get("online_feature_groups")
+    if groups is not None:
+        allowed = {str(item) for item in _as_list(groups)}
+        if name.startswith("online.hidden_"):
+            group = "hidden"
+        elif name.startswith("online.traj."):
+            group = "trajectory"
+        else:
+            group = "scalar"
+        if group not in allowed:
+            return False
+
+    prefixes = selection.get("online_feature_prefixes")
+    if prefixes is not None:
+        allowed_prefixes = tuple(f"online.{prefix}" for prefix in _as_list(prefixes))
+        if not name.startswith(allowed_prefixes):
+            return False
+    excluded_prefixes = selection.get("online_exclude_feature_prefixes")
+    if excluded_prefixes is not None:
+        denied_prefixes = tuple(f"online.{prefix}" for prefix in _as_list(excluded_prefixes))
+        if name.startswith(denied_prefixes):
+            return False
+    return True
+
+
+def _optional_name_set(value: Any) -> set[str] | None:
+    """Normalize optional exact feature-name filters."""
+    if value is None:
+        return None
+    return {str(item) for item in _as_list(value)}
+
+
+def _hidden_metric_name(name: str) -> str:
+    """Extract the hidden-state feature family from a feature name."""
+    if not name.startswith("hidden."):
+        raise ValueError(f"Invalid hidden feature name: {name}")
+    body = name.split(".", 1)[1]
+    if ".layer_" in body:
+        return body.split(".layer_", 1)[0]
+    return body
 
 def _layer_metric_name(name: str) -> str | None:
     """Extract the layer metric family from a feature name."""
@@ -184,8 +276,12 @@ def _save_npz(records: list[dict[str, Any]], path: Path) -> None:
     features = np.stack([np.asarray(record["feature_vector"], dtype=np.float64) for record in records], axis=0)
     if not np.all(np.isfinite(features)):
         raise ValueError("Feature matrix contains NaN or infinite values")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = path.with_name(f"{path.name}.tmp")
+    if temp_path.exists():
+        temp_path.unlink()
     np.savez(
-        path,
+        temp_path,
         ids=np.asarray([record["id"] for record in records], dtype=object),
         labels=np.asarray([record["label"] for record in records], dtype=np.int64),
         datasets=np.asarray([record["dataset"] for record in records], dtype=object),
@@ -195,6 +291,8 @@ def _save_npz(records: list[dict[str, Any]], path: Path) -> None:
         feature_names=np.asarray(feature_names, dtype=object),
         diagnostics=np.asarray([json.dumps(record.get("diagnostics", {}), ensure_ascii=False) for record in records], dtype=object),
     )
+    written_path = temp_path if temp_path.exists() else temp_path.with_suffix(temp_path.suffix + ".npz")
+    written_path.replace(path)
 
 
 def _load_parquet(path: Path) -> list[dict[str, Any]]:

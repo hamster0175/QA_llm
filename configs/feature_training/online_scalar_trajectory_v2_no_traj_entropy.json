@@ -1,0 +1,30 @@
+{
+  "description": "Online scalar + trajectory features with entropy trajectory terms removed.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": false,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": false,
+    "use_online": true,
+    "online_feature_groups": [
+      "scalar",
+      "trajectory"
+    ],
+    "online_exclude_feature_names": [
+      "online.traj.entropy_slope",
+      "online.traj.recent3_entropy_mean",
+      "online.traj.recent3_entropy_max",
+      "online.traj.recent3_entropy_std",
+      "online.traj.entropy_spike_count",
+      "online.traj.early25_entropy_mean",
+      "online.traj.early25_entropy_max",
+      "online.traj.early50_entropy_mean",
+      "online.traj.early50_entropy_max",
+      "online.traj.early75_entropy_mean",
+      "online.traj.early75_entropy_max"
+    ]
+  }
+}

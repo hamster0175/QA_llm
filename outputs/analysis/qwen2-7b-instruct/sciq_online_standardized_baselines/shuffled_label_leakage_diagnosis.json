@@ -1,0 +1,101 @@
+{
+  "train_features": "outputs/features/qwen2-7b-instruct/sciq_online/selected_standardized_baselines/online_scalar_trajectory_v2/train.npz",
+  "shuffled_train_features": "outputs/features/qwen2-7b-instruct/sciq_online/selected_standardized_baselines/online_scalar_trajectory_v2_shuffled_label/train.npz",
+  "test_features": "outputs/features/qwen2-7b-instruct/sciq_online/selected_standardized_baselines/online_scalar_trajectory_v2/test.npz",
+  "shuffled_result": "outputs/results/qwen2-7b-instruct/sciq_online_standardized_baselines/online_scalar_trajectory_v2_shuffled_label/answer_level.json",
+  "train": {
+    "num_answers": 2000,
+    "num_questions": 2000,
+    "label_counts": {
+      "0": 1379,
+      "1": 621
+    },
+    "answers_per_question": {
+      "sciq-train-00003": 1,
+      "sciq-train-00004": 1,
+      "sciq-train-00013": 1,
+      "sciq-train-00015": 1,
+      "sciq-train-00019": 1
+    },
+    "step_count_min": 2,
+    "step_count_median": 5.0,
+    "step_count_max": 64
+  },
+  "shuffled_train": {
+    "num_answers": 2000,
+    "num_questions": 2000,
+    "label_counts": {
+      "0": 1379,
+      "1": 621
+    },
+    "answers_per_question": {
+      "sciq-train-00003": 1,
+      "sciq-train-00004": 1,
+      "sciq-train-00013": 1,
+      "sciq-train-00015": 1,
+      "sciq-train-00019": 1
+    },
+    "step_count_min": 2,
+    "step_count_median": 5.0,
+    "step_count_max": 64
+  },
+  "test": {
+    "num_answers": 1000,
+    "num_questions": 1000,
+    "label_counts": {
+      "0": 714,
+      "1": 286
+    },
+    "answers_per_question": {
+      "sciq-test-00000": 1,
+      "sciq-test-00001": 1,
+      "sciq-test-00002": 1,
+      "sciq-test-00003": 1,
+      "sciq-test-00004": 1
+    },
+    "step_count_min": 2,
+    "step_count_median": 5.0,
+    "step_count_max": 64
+  },
+  "label_shuffle": {
+    "num_answers": 2000,
+    "original_label_counts": {
+      "0": 1379,
+      "1": 621
+    },
+    "shuffled_label_counts": {
+      "0": 1379,
+      "1": 621
+    },
+    "unchanged_count": 1144,
+    "unchanged_fraction": 0.572,
+    "expected_unchanged_fraction_from_class_balance": 0.5718205,
+    "changed_count": 856,
+    "changed_fraction": 0.428
+  },
+  "split_overlap": {
+    "num_train_questions": 2000,
+    "num_test_questions": 1000,
+    "num_overlapping_questions": 0,
+    "overlapping_question_examples": []
+  },
+  "feature_duplicate_check": {
+    "num_train_final_step_hashes": 1999,
+    "num_test_final_step_hashes": 1000,
+    "num_shared_final_step_hashes": 1,
+    "shared_hash_examples": [
+      "e59424206a9a453d8984856b74393d3acf923cd2"
+    ]
+  },
+  "shuffled_result_metrics": {
+    "answer_top3_mean_auroc": 0.6250269338504633,
+    "answer_last_auroc": 0.6043025601849131,
+    "early25_top3_mean_auroc": 0.6207909737321502
+  },
+  "warnings": [
+    "shuffled-label answer top3 AUROC is above 0.60; treat as a potential leakage or instability warning.",
+    "shuffled-label early-25 top3 AUROC is above 0.60; inspect split/label/feature artifacts.",
+    "exact duplicate final-step feature vectors appear in both train and test."
+  ],
+  "verdict": "needs_investigation"
+}

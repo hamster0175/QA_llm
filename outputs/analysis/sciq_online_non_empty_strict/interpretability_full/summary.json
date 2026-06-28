@@ -1,0 +1,21 @@
+{
+  "result": "outputs/results/llama-2-7b-hf/sciq_online_standardized_baselines/online_scalar_trajectory_v2/answer_level.json",
+  "features": "outputs/features/llama-2-7b-hf/sciq_online/selected_standardized_baselines/online_scalar_trajectory_v2/test.npz",
+  "checkpoint": "outputs/checkpoints/llama-2-7b-hf/sciq_online_standardized_baselines/online_scalar_trajectory_v2/horizon_logreg_standardized.pt",
+  "num_answers": 1000,
+  "num_step_rows": 63829,
+  "curve_bins": 20,
+  "horizons": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "fixed_fpr": 0.1,
+  "alert_threshold": 0.6452665328979493,
+  "outputs": {
+    "trajectory_curves": "outputs/analysis/sciq_online_non_empty_strict/interpretability_full/trajectory_curves.csv",
+    "horizon_summary": "outputs/analysis/sciq_online_non_empty_strict/interpretability_full/horizon_summary.csv",
+    "case_studies": "outputs/analysis/sciq_online_non_empty_strict/interpretability_full/case_studies.jsonl"
+  }
+}

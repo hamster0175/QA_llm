@@ -1,0 +1,41 @@
+{
+  "generations": "outputs/generations/sciq_online/test_deepseek.jsonl",
+  "diagnostic_only": true,
+  "online_eligible": false,
+  "note": "These post-hoc oracle baselines use final answer length and are not online early-warning methods.",
+  "num_answers": 1000,
+  "num_positive": 524,
+  "num_negative": 476,
+  "answer_length_counts": {
+    "empty": 240,
+    "length_le_2": 638,
+    "length_le_5": 733,
+    "length_gt_5": 267
+  },
+  "baselines": {
+    "oracle_empty_output": {
+      "accuracy": 0.716,
+      "precision": 1.0,
+      "recall": 0.4580152671755725,
+      "f1": 0.6282722513089005,
+      "auroc": 0.7290076335877863,
+      "auprc": 0.8710076335877863
+    },
+    "oracle_length_le_2": {
+      "accuracy": 0.544,
+      "precision": 0.5532915360501567,
+      "recall": 0.6736641221374046,
+      "f1": 0.6075731497418244,
+      "auroc": 0.5374623131695426,
+      "auprc": 0.6989778290937806
+    },
+    "oracle_length_le_5": {
+      "accuracy": 0.539,
+      "precision": 0.5429740791268759,
+      "recall": 0.7595419847328244,
+      "f1": 0.6332537788385044,
+      "auroc": 0.5278802360638912,
+      "auprc": 0.7142580319298502
+    }
+  }
+}

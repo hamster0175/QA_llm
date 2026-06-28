@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from qallmscan.evaluation.metrics import (
+    compute_binary_metrics_from_scores,
     compute_classification_metrics,
     compute_pair_level_metrics,
     find_best_accuracy_threshold,
@@ -21,6 +22,20 @@ def test_compute_classification_metrics_returns_expected_values() -> None:
     assert metrics.precision == 1.0
     assert metrics.recall == 0.5
     assert round(metrics.f1, 4) == 0.6667
+
+
+def test_compute_binary_metrics_from_scores_is_tie_order_invariant() -> None:
+    """AUROC/AUPRC should not depend on input order when scores have ties."""
+    labels = [1, 0, 1, 0, 1, 0]
+    scores = [0.8, 0.8, 0.5, 0.5, 0.2, 0.2]
+    shuffled_labels = [0, 1, 0, 1, 0, 1]
+    shuffled_scores = [0.8, 0.8, 0.5, 0.5, 0.2, 0.2]
+
+    metrics = compute_binary_metrics_from_scores(labels, scores)
+    shuffled = compute_binary_metrics_from_scores(shuffled_labels, shuffled_scores)
+
+    assert metrics.auroc == shuffled.auroc
+    assert metrics.auprc == shuffled.auprc
 
 
 def test_find_best_f1_threshold_prefers_best_validation_f1() -> None:

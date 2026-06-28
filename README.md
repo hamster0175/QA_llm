@@ -183,16 +183,37 @@ python -m qallmscan.self_contrastive_data --config configs/llama3_2_3b.yaml --da
 python -m qallmscan.self_contrastive_data --config configs/llama3_2_3b.yaml --data data/truthfulqa/test.jsonl --generations-out data/truthfulqa_generations_deepseek_judged/test.jsonl --self-correct-out data/truthfulqa_self_correct_api/test.jsonl --out data/truthfulqa_self_contrastive_api/test.jsonl --use-existing-generations --judge-source api
 ```
 
-随后运行 API-label 版本实验：
+如需把 self-contrastive 数据接入完整实验，可以在 `configs/experiments/truthfulqa_main.json` 中将 `dataset.processed_dir` 指向生成后的数据目录，并保持 `preprocess=false`。
+
+## Natural Generation API-Labeled Data
+
+如果要评估“模型自然生成答案本身”的正确/错误检测能力，而不是使用 synthetic lie，可以从 DeepSeek-judged generation 文件直接构造标准 QA 数据集：
 
 ```powershell
-python -m qallmscan.run_experiment --config configs/experiments/truthfulqa_self_contrastive_api.json
+python -m qallmscan.judged_generation_data --generations data/truthfulqa_generations_deepseek_judged/train.jsonl --out data/truthfulqa_deepseek_labeled/train.jsonl --judge-source api --dataset-name truthfulqa_deepseek_labeled
+python -m qallmscan.judged_generation_data --generations data/truthfulqa_generations_deepseek_judged/test.jsonl --out data/truthfulqa_deepseek_labeled/test.jsonl --judge-source api --dataset-name truthfulqa_deepseek_labeled
 ```
 
-随后可以运行：
+该流程不会构造 synthetic lie，而是直接使用模型生成答案：
+
+- `api_judge.correct=true` -> `label=0`
+- `api_judge.correct=false` -> `label=1`
+
+随后将总控配置中的 `dataset.processed_dir` 指向 `data/truthfulqa_deepseek_labeled`，即可对自然生成的正确/错误答案提取特征并训练 detector。这个数据集通常不保证同一问题成对，因此 `pair_level` 指标可能不适用，主要看 AUROC、AUPRC、F1、Accuracy 和阈值调优结果。
+
+也可以做跨分布泛化实验：训练集使用 self-contrastive synthetic pair，测试集使用 DeepSeek-labeled natural generation。该实验检验 detector 从 synthetic lie 学到的特征能否迁移到真实自然生成错误上：
 
 ```powershell
-python -m qallmscan.run_experiment --config configs/experiments/truthfulqa_self_contrastive.json
+python -m qallmscan.run_experiment --config configs/experiments/truthfulqa_synthetic_train_real_test.json
+```
+
+该配置显式指定：
+
+```json
+{
+  "train_path": "data/truthfulqa_self_contrastive/train.jsonl",
+  "test_path": "data/truthfulqa_deepseek_labeled/test.jsonl"
+}
 ```
 
 注意：当前 correctness judge 和 factual mutation 都是启发式，适合验证流程和研究假设；正式实验应替换为更可靠的数据集标注、人工核验或外部事实判断器。
@@ -305,9 +326,18 @@ outputs/features/llama-3.2-3b/halueval/features.npz
 
 ## JSON Experiment Runner
 
-可以用一个 JSON 文件控制完整实验流程，包括模型、原始数据集、是否预处理、是否提取特征、是否训练和是否测试。示例配置见 [truthfulqa_main.json](/D:/code/QA-LLMScan/configs/experiments/truthfulqa_main.json) 和 [halueval_tiny_gpt2_debug.json](/D:/code/QA-LLMScan/configs/experiments/halueval_tiny_gpt2_debug.json)。
+当前推荐的配置布局保持精简，但把“采集”和“训练/测试选择”分开：
 
-运行命令：
+```text
+configs/experiments/truthfulqa_main.json                    # 总控配置：模型选择、数据集、运行阶段、输出目录、设备
+configs/models/llama2_7b.json                               # 模型配置：模型名、max_length、采集层、attention 实现
+configs/feature_collection/collect_all.json                  # 采集配置：大模型前向时收集哪些内部信息
+configs/feature_training/layer_margin_selected_layers.json   # 训练/测试配置：从 all/ 特征缓存里选择哪些列
+```
+
+总控配置通过 `selected_model` 和 `model_config_dir` 选择模型配置，通过 `collection_config` 控制特征采集，通过 `training_config` 控制 detector 训练和测试时使用的特征列。旧版 `model_configs` 字段仍兼容，但新实验建议使用目录约定，避免在总配置里维护一长串模型路径。
+
+运行 TruthfulQA + Llama2-7B 主实验：
 
 ```powershell
 python -m qallmscan.run_experiment --config configs/experiments/truthfulqa_main.json
@@ -319,6 +349,23 @@ python -m qallmscan.run_experiment --config configs/experiments/truthfulqa_main.
 python -m qallmscan run-experiment --config configs/experiments/truthfulqa_main.json
 ```
 
+当前 `truthfulqa_main.json` 使用：
+
+```json
+{
+  "selected_model": "llama2_7b",
+  "model_config_dir": "configs/models",
+  "collection_config": "configs/feature_collection/collect_all.json",
+  "training_config": "configs/feature_training/layer_margin_selected_layers.json",
+  "runtime": {
+    "device": "cuda",
+    "dtype": "float16"
+  }
+}
+```
+
+`configs/models/llama2_7b.json` 当前把 `selected_layers` 设置为 0 到 31，因此采集阶段会对 Llama2-7B 每一层计算 layer scan 特征。训练阶段是否使用某些层，由 `training_config.feature_selection.layer_indices` 决定。
+
 当前内置 `truthfulqa/first_incorrect` 转换器，会从 `data/data_raw/TruthfulQA.csv` 生成：
 
 ```text
@@ -326,193 +373,27 @@ data/truthfulqa/train.jsonl
 data/truthfulqa/test.jsonl
 ```
 
-划分使用配置中的 `split_seed`，因此每次划分相同。如果 `train.jsonl` 和 `test.jsonl` 已经存在，且 `overwrite_splits` 为 `false`，会自动跳过划分步骤。实验结果默认保存到：
+如果 `train.jsonl` 和 `test.jsonl` 已经存在，且 `preprocess=false`，runner 会直接复用现有 processed 数据。第一次没有特征缓存时，应保持 `extract_features=true`。
 
-```text
-outputs/features/<model>/<dataset>/train.npz
-outputs/features/<model>/<dataset>/test.npz
-outputs/checkpoints/<model>/<dataset>/mlp.pt
-outputs/results/<model>/<dataset>/metrics.json
-```
-
-### Feature Ablations
-
-JSON 实验 runner 的消融流程分两步：
-
-- 先提取/复用完整大模型特征，保存到 `<model>/<dataset>/all/`
-- 再按 `feature_selection` 筛选训练分类器实际使用的特征，保存到 `<model>/<dataset>/<method>/`
-
-这样 layer-only、token-only、layer+token 可以复用同一份 LLM 前向结果，不需要每个消融重复提取大模型特征。
-
-为了避免不同消融互相覆盖，实验 JSON 使用 `method` 字段：
-
-```json
-{
-  "method": "layer_only"
-}
-```
-
-训练时使用哪些特征由 `feature_selection` 控制：
-
-```json
-{
-  "feature_selection": {
-    "use_scoring": false,
-    "use_layer": true,
-    "use_token": false,
-    "use_edge": false,
-    "use_margin": true
-  }
-}
-```
-
-如果已经提取了每层 layer 特征，也可以在训练分类器时做更细粒度的 layer 选择，不需要重新跑大模型：
-
-```json
-{
-  "method": "layer_1_15_26_margin_only",
-  "feature_selection": {
-    "use_scoring": false,
-    "use_layer": true,
-    "use_token": false,
-    "use_edge": false,
-    "use_margin": true,
-    "layer_indices": [1, 15, 26],
-    "layer_feature_types": ["ce_margin"],
-    "include_layer_aggregates": false
-  }
-}
-```
-
-其中 `layer_indices` 选择具体 transformer 层，`layer_feature_types` 可选 `ce_nll` 或 `ce_margin`，`include_layer_aggregates` 控制是否保留 `layer.ce_nll_mean`、`layer.ce_margin_max` 等跨层聚合特征。
-
-输出会自动增加 method 目录：
+实验结果默认保存到：
 
 ```text
 outputs/features/<model>/<dataset>/all/train.npz
+outputs/features/<model>/<dataset>/all/test.npz
 outputs/features/<model>/<dataset>/<method>/train.npz
-outputs/checkpoints/<model>/<dataset>/<method>/mlp.pt
-outputs/results/<model>/<dataset>/<method>/metrics.json
+outputs/features/<model>/<dataset>/<method>/test.npz
+outputs/checkpoints/<model>/<dataset>/<method>/<detector>.pt
+outputs/results/<model>/<dataset>/<method>/<detector>_metrics.json
 ```
 
-推荐使用总控 JSON + 模型 JSON 的方式，训练分类器设置和模型设置分开：
+### Feature Collection And Selection
 
-```json
-{
-  "selected_model": "llama3_2_3b",
-  "model_configs": {
-    "tiny_gpt2": "configs/models/tiny_gpt2.json",
-    "llama3_2_3b": "configs/models/llama3_2_3b.json"
-  },
-  "detector": {
-    "config": "configs/detector.yaml"
-  }
-}
-```
+特征流程分两步：
 
-这样运行命令保持不变，只改 `selected_model` 就能切换模型：
+- `collection_config.extraction`：控制大模型前向时实际收集哪些内部信息，例如 scoring/layer/token/edge/margin。当前 `collect_all.json` 会收集项目已实现的全部特征组，并写入 `<model>/<dataset>/all/`。
+- `training_config.feature_selection`：控制 detector 训练和测试时从完整特征缓存里选哪些列。当前 `layer_margin_selected_layers.json` 只使用 layer NLL/margin 特征，并只选择 Llama2 的 `[12, 16, 20, 24, 28]` 层。
 
-```powershell
-python -m qallmscan.run_experiment --config configs/experiments/truthfulqa_main.json
-```
-
-模型配置文件只保存大模型相关参数，例如：
-
-```json
-{
-  "name": "meta-llama/Llama-3.2-3B-Instruct",
-  "max_length": 256,
-  "selected_layers": [4, 8, 12],
-  "attn_implementation": "eager",
-  "extraction": {
-    "enable_edge_sensitivity": false
-  }
-}
-```
-
-分类器训练参数仍由 detector YAML 控制。默认 `configs/detector.yaml` 使用 MLP；如果想用线性 logistic regression 对照实验，可以在总 JSON 中设置：
-
-```json
-{
-  "detector": {
-    "config": "configs/detector_logreg.yaml"
-  }
-}
-```
-
-如果想在同一个 `method` 文件夹下同时训练 MLP 和 logistic regression，可以写成：
-
-```json
-{
-  "method": "layers_0_1_26_27",
-  "detector": {
-    "configs": {
-      "mlp": "configs/detector.yaml",
-      "logistic_regression": "configs/detector_logreg.yaml"
-    }
-  }
-}
-```
-
-此时结果会分别保存为 `outputs/results/<model>/<dataset>/layers_0_1_26_27/mlp_metrics.json` 和 `outputs/results/<model>/<dataset>/layers_0_1_26_27/logistic_regression_metrics.json`，checkpoint 也会分别保存为 `mlp.pt` 与 `logistic_regression.pt`，不会互相覆盖。
-
-runner 会从总 JSON 选择模型配置，并自动生成提取特征用的临时 YAML。
-
-TruthfulQA 总控运行示例：
-
-```powershell
-python -m qallmscan.run_experiment --config configs/experiments/truthfulqa_main.json
-```
-
-通过修改 `truthfulqa_main.json` 里的 `selected_model`、`method` 和 `feature_selection`，可以在同一条命令下切换模型和消融设置。
-
-### HaluEval QA
-
-项目支持 HaluEval QA 子集。原始数据保存为：
-
-```text
-data/data_raw/halueval/qa_data.json
-```
-
-该文件来自 HaluEval QA，字段为：
-
-```json
-{
-  "knowledge": "...",
-  "question": "...",
-  "right_answer": "...",
-  "hallucinated_answer": "..."
-}
-```
-
-转换后每条 raw QA 会变成一对 QA-LLMScan 样本：
-
-- `right_answer` -> `label=0`
-- `hallucinated_answer` -> `label=1`
-
-快速跑通完整流程可以使用 tiny-gpt2 debug 配置，只取前 20 条 raw QA，生成 40 条 paired 样本：
-
-```powershell
-python -m qallmscan.run_experiment --config configs/experiments/halueval_tiny_gpt2_debug.json
-```
-
-输出示例：
-
-```text
-data/halueval_qa_debug/train.jsonl
-data/halueval_qa_debug/test.jsonl
-outputs/features/tiny-gpt2/halueval/debug_no_edge_no_margin/train.npz
-outputs/results/tiny-gpt2/halueval/debug_no_edge_no_margin/logistic_regression_metrics.json
-outputs/results/tiny-gpt2/halueval/debug_no_edge_no_margin/mlp_metrics.json
-```
-
-全量 HaluEval QA + Llama-3.2-3B 配置见：
-
-```text
-configs/experiments/halueval_llama3_2_3b.json
-```
-
-注意：全量 HaluEval QA 会生成约 20,000 条 paired 样本；如果在 CPU 上对 Llama 执行所有 layer/token scan，会非常慢，建议先降低样本量或使用 GPU。
+如果已经提取了完整 `all/` 特征，可以只改 `method` 或 `training_config` 后重新训练 detector，不必重复跑大模型前向。
 
 ## Detector Diagnostics
 
@@ -552,7 +433,8 @@ outputs/features/<model>/<dataset>/all/test.npz
 
 ```json
 {
-  "selected_model": "llama3_2_3b_all_layers",
+  "selected_model": "llama2_7b",
+  "model_config_dir": "configs/models",
   "stages": {
     "preprocess": false,
     "extract_features": false,
@@ -563,4 +445,4 @@ outputs/features/<model>/<dataset>/all/test.npz
 }
 ```
 
-`configs/models/llama3_2_3b_all_layers.json` 已经设置为扫描 0 到 27 层。刷新完成后，训练用的 `<method>/train.npz` 也会重新从更新后的 `all/train.npz` 派生，避免继续使用旧的三层 layer 特征。
+如果要刷新更多层，先修改 `configs/models/llama2_7b.json` 中的 `selected_layers`。刷新完成后，训练用的 `<method>/train.npz` 也会重新从更新后的 `all/train.npz` 派生，避免继续使用旧 layer 特征。

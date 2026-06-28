@@ -1,0 +1,18 @@
+{
+  "audit_csv": "outputs/human_audit/deepseek_human_audit_sample.csv",
+  "total_rows": 200,
+  "labeled_rows": 0,
+  "unlabeled_rows": 200,
+  "status": "needs_human_labels",
+  "overall": {
+    "labeled_rows": 0,
+    "agreement": null,
+    "num_agree": 0,
+    "num_disagree": 0,
+    "api_positive_rate": null,
+    "human_positive_rate": null,
+    "disagreement_note_counts": {}
+  },
+  "by_dataset": {},
+  "disagreement_examples": []
+}

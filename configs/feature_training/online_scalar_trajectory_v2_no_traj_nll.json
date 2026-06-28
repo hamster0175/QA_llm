@@ -1,0 +1,31 @@
+{
+  "description": "Online scalar + trajectory features with NLL trajectory terms removed.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": false,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": false,
+    "use_online": true,
+    "online_feature_groups": [
+      "scalar",
+      "trajectory"
+    ],
+    "online_exclude_feature_names": [
+      "online.traj.nll_slope",
+      "online.traj.recent3_nll_mean",
+      "online.traj.recent3_nll_max",
+      "online.traj.recent3_nll_std",
+      "online.traj.nll_spike_count",
+      "online.traj.cumulative_mean_nll",
+      "online.traj.early25_nll_mean",
+      "online.traj.early25_nll_max",
+      "online.traj.early50_nll_mean",
+      "online.traj.early50_nll_max",
+      "online.traj.early75_nll_mean",
+      "online.traj.early75_nll_max"
+    ]
+  }
+}

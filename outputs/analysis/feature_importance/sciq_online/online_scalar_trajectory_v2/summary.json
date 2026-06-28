@@ -1,0 +1,10 @@
+{
+  "checkpoint": "outputs/checkpoints/llama-2-7b-hf/sciq_online_standardized_baselines/online_scalar_trajectory_v2/horizon_logreg_standardized.pt",
+  "detector_type": "logistic_regression",
+  "num_features": 53,
+  "top_k_json": 80,
+  "outputs": {
+    "feature_importance": "outputs/analysis/feature_importance/sciq_online/online_scalar_trajectory_v2/feature_importance.csv",
+    "group_importance": "outputs/analysis/feature_importance/sciq_online/online_scalar_trajectory_v2/group_importance.csv"
+  }
+}

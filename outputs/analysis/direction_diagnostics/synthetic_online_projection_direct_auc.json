@@ -1,0 +1,50 @@
+{
+  "hidden_original": {
+    "global": {
+      "auroc": 0.5646809715289333,
+      "auprc": 0.563729945534532
+    },
+    "best": {
+      "direction.synthetic_last_norm_projection": {
+        "auroc": 0.5810772555000925,
+        "auprc": 0.5679311463958668
+      }
+    }
+  },
+  "hidden_flip": {
+    "global": {
+      "auroc": 0.43531902847106674,
+      "auprc": 0.47041036800869906
+    },
+    "best": {
+      "direction.synthetic_token_std_projection": {
+        "auroc": 0.6120094980587909,
+        "auprc": 0.5779900605927641
+      }
+    }
+  },
+  "hidden_per_layer": {
+    "global": {
+      "auroc": 0.5646809715289333,
+      "auprc": 0.563729945534532
+    },
+    "best": {
+      "direction.synthetic_layer_16_projection": {
+        "auroc": 0.5863780273618044,
+        "auprc": 0.5692699704910337
+      }
+    }
+  },
+  "scalar_space": {
+    "global": {
+      "auroc": 0.604126224810501,
+      "auprc": 0.663030137014841
+    },
+    "best": {
+      "direction.synthetic_scalar_entropy_max_projection": {
+        "auroc": 0.7082466722129784,
+        "auprc": 0.7708540028162101
+      }
+    }
+  }
+}

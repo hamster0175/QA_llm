@@ -1,0 +1,68 @@
+{
+  "overall": {
+    "auroc": 0.8495252008765523,
+    "auprc": 0.8918437805619972,
+    "f1": 0.10256410256410257,
+    "accuracy": 0.527027027027027,
+    "precision": 1.0,
+    "recall": 0.05405405405405406,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.8495252008765523,
+    "auprc": 0.8918437805619972,
+    "f1": 0.787878787878788,
+    "accuracy": 0.8108108108108109,
+    "precision": 0.896551724137931,
+    "recall": 0.7027027027027027,
+    "threshold": 0.38
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.8495252008765523,
+    "auprc": 0.8918437805619972,
+    "f1": 0.787878787878788,
+    "accuracy": 0.8108108108108109,
+    "precision": 0.896551724137931,
+    "recall": 0.7027027027027027,
+    "threshold": 0.38
+  },
+  "pair_level": {
+    "pair_accuracy": 0.918918918918919,
+    "num_pairs": 37.0,
+    "num_ties": 1.0,
+    "mean_score_margin": 0.06630493579684077
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.8495252008765523,
+    "by_feature": {
+      "layer.ce_nll_max": 0.33528122717311903,
+      "layer.ce_margin_max": 0.04163623082542012,
+      "layer.ce_margin.layer_16": 0.04017531044558087,
+      "layer.ce_nll.layer_16": 0.03360116873630392,
+      "layer.ce_margin.layer_20": 0.01753104455807164,
+      "layer.ce_margin_mean": 0.009495982468955444,
+      "layer.ce_nll.layer_24": 0.007304601899196461,
+      "layer.ce_nll.layer_20": 0.005843681519357213,
+      "layer.ce_nll_mean": 0.0007304601899196239,
+      "layer.ce_margin.layer_28": -0.0007304601899195129,
+      "layer.ce_margin.layer_12": -0.0007304601899196239,
+      "layer.ce_nll.layer_12": -0.0021913805697588717,
+      "layer.ce_margin.layer_24": -0.0036523009495982306,
+      "layer.ce_nll.layer_28": -0.025566106647187725
+    },
+    "by_group": {
+      "layer": 0.393718042366691
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_self_contrastive": {
+      "auroc": 0.8495252008765523,
+      "auprc": 0.8918437805619972,
+      "f1": 0.10256410256410257,
+      "accuracy": 0.527027027027027,
+      "precision": 1.0,
+      "recall": 0.05405405405405406,
+      "threshold": 0.5
+    }
+  }
+}

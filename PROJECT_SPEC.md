@@ -1,325 +1,385 @@
 # PROJECT_SPEC
 
-## 1. 方法目标
+## 1. 当前主线
 
-### 1.1 研究问题
+项目主线已经从早期的 teacher-forcing causal scan 收敛为：
 
-QA-LLMScan 用于检测非诱导问答场景中的幻觉答案。与传统只观察 prompt-first-token 的扫描方式不同，本项目关注：
+> **ODD-HEW: Online Decoding Dynamics for Hallucination Early Warning**
 
-- 给定自然问题 `q`
-- 给定模型生成答案 `y_hat`
-- 在 teacher forcing 条件下重新前向传播 `[q; y_hat]`
-- 分析答案中的 factual tokens 是否得到问题关键 tokens 和模型中后层的稳定因果支持
+核心问题不是在完整答案生成后做离线分类，而是在大模型自然生成答案的过程中，利用 prefix-level 解码动态提前预测最终答案是否会出错或产生幻觉。
 
-### 1.2 核心假设
+当前论文切入点：
 
-如果一个答案 token 是事实性可靠的，那么它更可能同时满足：
+- 生成早期的 online decoding dynamics 是否已经暴露最终幻觉风险。
+- trajectory features 是否比单点 uncertainty 更稳健。
+- detector 能否在固定 FPR 下给出有意义的提前报警。
+- 跨数据集/跨域时 ranking 能力与 alert threshold calibration 是否分离。
 
-- 对应的 question key tokens 提供稳定支持
-- 中后层 transformer 表征对该 token 的生成具有较强因果贡献
-- 在 token-level 和 layer-level 的扫描视角下都表现出较一致的支持信号
+旧的 teacher-forcing layer/token causal scan 仍保留为背景与辅助方向，但不再作为当前主贡献核心。
 
-如果一个答案 token 缺少上述支持，则该 token 或其所属答案片段更可能是幻觉。
+## 2. 任务定义
 
-### 1.3 与原始 LLMSCAN 的差异
+给定问题 `q`，模型自回归生成答案前缀：
 
-- 原始 LLMSCAN：`prompt-only first-token scan`
-- QA-LLMScan：`question-answer conditioned answer-level causal scan`
-- 原始关注：输入 token 替换与层跳过对首 token logit 的影响
-- 新方法关注：答案 factual tokens 在 `[q; y_hat]` 条件下的因果支持结构
-
-## 2. 数据格式
-
-### 2.1 基础样本结构
-
-每条样本至少包含以下字段：
-
-```json
-{
-  "sample_id": "string",
-  "question": "string",
-  "answer": "string",
-  "answer_tokens": ["string"],
-  "factual_token_mask": [true, false, true],
-  "question_key_token_mask": [false, true, true],
-  "label": 0,
-  "metadata": {
-    "source": "dataset_name",
-    "split": "train"
-  }
-}
+```text
+q -> y_1, y_2, ..., y_t, ..., y_T
 ```
 
-### 2.2 字段说明
+在每个生成步 `t` 采集在线特征，并学习一个 prefix risk scorer：
 
-- `sample_id`：样本唯一标识
-- `question`：原始问题文本
-- `answer`：模型生成答案文本
-- `answer_tokens`：答案分词结果，可与具体 tokenizer 对齐
-- `factual_token_mask`：标记答案中需要重点扫描的 factual tokens
-- `question_key_token_mask`：标记问题中的 key tokens，可来自规则、标注或后续抽取模块
-- `label`：样本级标签，建议 `1=hallucinated`，`0=non-hallucinated`
-- `metadata`：数据来源、切分、生成模型、领域等附加信息
-
-### 2.3 中间结果格式
-
-扫描后建议输出以下结构：
-
-```json
-{
-  "sample_id": "string",
-  "token_scores": [
-    {
-      "token_index": 0,
-      "token_text": "Paris",
-      "question_support_score": 0.12,
-      "layer_support_score": 0.43,
-      "joint_support_score": 0.31
-    }
-  ],
-  "sample_score": 0.78,
-  "prediction": 1
-}
+```text
+s_t = f(features(q, y_1..y_t))
 ```
 
-## 3. 模块划分
+目标是在 `T` 之前判断最终答案是否会被标为 hallucinated/incorrect。
 
-### 3.1 `qallmscan.data`
+标签语义：
 
-职责：
+- `label=1`：最终答案错误/幻觉风险样本。
+- `label=0`：最终答案正确/非幻觉样本。
+- 当前自动标签来自 DeepSeek/API judge；论文阶段必须补人工抽样核查。
 
-- 定义数据 schema
-- 校验样本字段
-- 加载 JSON/JSONL 数据
-- 为训练与评估流程提供统一迭代接口
+## 3. 主方法模块
 
-### 3.2 `qallmscan.data.converters`
+### 3.1 Online Scalar Uncertainty
 
-职责：
-- 通过 `BaseDatasetConverter` 统一原始数据集标准化流程
-- 将 TruthfulQA、HaluEval 等原始格式转换为统一 `QASample`
-- 统一处理 `test_size` 校验、稳定 train/test 划分、overwrite/skip 逻辑和 JSONL 保存
-- 每个数据集子类只实现 `load_raw_rows()` 与 `build_samples()`，避免主实验流程依赖数据集私有字段
-- 通过 registry 暴露 `convert_dataset(dataset_name, subtype, ...)`，保证 experiments runner 调用方式稳定
+逐步采集解码不确定性：
 
-### 3.3 `qallmscan.models`
+- last token NLL / logprob / probability
+- token entropy
+- top1 probability
+- top1-top2 margin
+- prefix fraction、generated token count 等长度位置变量
 
-职责：
+### 3.2 Trajectory Dynamics
 
-- 加载 HuggingFace tokenizer
-- 加载 decoder-only causal LM
-- 管理 device、dtype、attention implementation 等模型运行选项
+在 scalar 基础上构造轨迹特征：
 
-### 3.4 `qallmscan.scoring` / `qallmscan.tokenization` / `qallmscan.factual_spans`
+- NLL / entropy / margin slope
+- recent-window mean / max / std
+- NLL / entropy spike count
+- top1 probability drop
+- margin collapse
+- cumulative mean NLL
+- early 25/50/75 aggregate statistics
 
-职责：
+核心假设：幻觉预警更可能体现在动态变化，而不是单个 prefix 的静态值。
 
-- 构造 `[question; answer]` teacher-forcing 输入
-- 标记 `question_token_mask`、`answer_token_mask` 和 factual answer tokens
-- 计算 answer token NLL、entropy、margin、logprob
+### 3.3 Horizon-Aware Detector
 
-### 3.5 `qallmscan.interventions` / `qallmscan.scans`
+当前 detector 是轻量 logistic/MLP，不微调大模型。训练时按 answer group 聚合多个 prefix：
 
-职责：
+- horizons：25%、50%、75%、100%
+- aggregators：last、mean、max、top-k mean
+- optional early alert ranking loss
+- class weight + train-set standardization
 
-- 实现 layer skip、question token replacement 等干预
-- 计算 answer-level layer causal effect
-- 计算 question-to-factual-answer token support
-- 可选计算 generation-objective attention edge sensitivity
+主指标固定为 answer-level 与 early-warning，而不是 step-level。
 
-### 3.6 `qallmscan.features` / `qallmscan.pipeline`
+### 3.4 Alert Decision
 
-职责：
+报警阈值应由 dev set 校准，而不能在 test 上选阈值：
 
-- 组织特征提取、缓存、resume 与 feature selection
-- 连接数据、模型、scan、detector 和指标模块
-- 提供 `extract_features`、`train_detector`、`evaluate_detector` 等可复用流水线
+- source-dev calibrated：训练域 dev 选阈值。
+- target-dev calibrated：目标域 dev 只用于校准阈值，不参与 detector 训练。
+- 报告 5%、10%、20% FPR 下的 recall、precision、empirical FPR、平均报警位置。
 
-### 3.7 `qallmscan.detectors` / `qallmscan.training`
+### 3.5 Auxiliary Synthetic Direction
 
-职责：
+Synthetic contrastive direction 暂时降级为辅助分析。除非它稳定带来 `> +0.03` AUROC 增益，否则不进入主贡献核心。
 
-- 训练轻量 hallucination detector
-- 支持 MLP 和 logistic regression
-- 支持 BCE loss 和可选 pairwise ranking loss
+## 4. 数据与实验流程
 
-### 3.8 `qallmscan.evaluation`
+### 4.1 TruthfulQA 5x Online
 
-职责：
+- 对 TruthfulQA 问题采样多个自然答案。
+- DeepSeek/API judge 标注最终答案正误。
+- 每个答案生成过程中保存 prefix-level online features。
+- 主要用于更难数据集上的鲁棒性、confound 控制和失败诊断。
 
-- 定义样本级、token 级评估指标
-- 输出 AUROC、F1、Precision、Recall、PR-AUC 等结果
-- 管理消融实验结果的统一记录结构
+当前状态：有信号但较弱，in-domain top3 AUROC 约 `0.6569`；pooled training 没有改善 TruthfulQA。
 
-### 3.9 `qallmscan.experiments`
+### 4.2 HaluEval QA Online
 
-职责：
+- 从 HaluEval QA 去重出 closed-book question-only 输入。
+- Llama2 自然生成答案。
+- DeepSeek/API judge 标注最终正误。
+- 使用同一套 online scalar + trajectory v2 流程。
 
-- 读取 JSON 总控配置
-- 组织数据预处理、特征提取、训练、测试
-- 支持消融实验和多 detector 输出
+当前状态：是主证据，in-domain top3 AUROC 约 `0.7851`，early 25% AUROC 约 `0.7963`，10% FPR alert recall 约 `0.4963`。
 
-### 3.10 `qallmscan.utils`
+### 4.3 Cross-Dataset / Pooled
 
-职责：
+当前观察：
 
-- 日志
-- 通用辅助工具
-- 后续配置解析与实验目录管理
+- TruthfulQA -> HaluEval transfer 较强。
+- HaluEval -> TruthfulQA transfer 较弱。
+- Pooled -> HaluEval 基本保持强结果。
+- Pooled -> TruthfulQA 低于 TruthfulQA in-domain，说明 TruthfulQA 存在明显 domain shift。
 
-## 4. 训练流程
+因此后续重点不是继续堆 pooled，而是解释 TruthfulQA 弱点和修复校准。
 
-### 4.1 目标
+## 5. 评估指标
 
-训练阶段的目标不是微调整个大模型，而是学习或校准从 causal scan 特征到 hallucination 判别的映射。当前实现以轻量 detector 为主：
+主表应报告：
 
-- MLP binary classifier
-- Logistic regression baseline
-- BCE loss
-- 可选 pairwise ranking loss
+- answer-level last / mean / max / top3_mean AUROC、AUPRC
+- early 25/50/75 AUROC、AUPRC
+- fixed-FPR alert recall、precision、empirical FPR
+- average alert prefix fraction / lead fraction
+- score diagnostics：min/max/mean/std、是否饱和
 
-### 4.2 建议流程
+统计可信度：
 
-1. 加载 QA 数据与答案标签
-2. 对每条 `(q, y_hat)` 执行 teacher forcing 前向传播
-3. 获取答案 token 的 question-conditioned 支持特征
-4. 获取答案 token 的 layer-level 支持特征
-5. 聚合为 token 级与样本级表示
-6. 训练样本级幻觉检测器
-7. 保存配置、指标与中间结果
+- grouped bootstrap by `source_question_id`
+- paired comparison against scalar-only、trajectory-only、length-only、uncertainty-only
+- 报告 delta AUROC、95% CI、bootstrap p-value/win-rate
 
-### 4.3 当前实现边界
+## 6. 必要对照
 
-当前仓库已经实现：
+为了避免“只是长度或熵副作用”的质疑，必须保留：
 
-- JSONL 数据读写与 TruthfulQA/HaluEval 转换
-- HuggingFace causal LM teacher-forcing 打分
-- factual answer token 识别
-- layer skip、question token replacement、attention edge sensitivity
-- feature extraction cache 与 feature selection
-- MLP / logistic regression detector 训练与评估
-- JSON experiment runner、self-contrastive 数据构造、API judge 审计
+- length-only
+- uncertainty-only
+- scalar-only
+- trajectory-only
+- scalar + trajectory
+- no-length
+- shuffled-label
+- shuffled-prefix
 
-当前仍作为后续研究扩展：
+最低要求：
 
-- 更细粒度的 attention-only / FFN-only intervention
-- 更强的 factual span/NER 后端
-- 大规模自动化超参搜索
-- 多数据集统一 benchmark 报告生成
+- shuffled-label 接近随机。
+- length-only 接近随机或明显弱于主方法。
+- no-length 后仍保留有效信号。
+- trajectory 相对 scalar-only 有稳定增益，尤其在 HaluEval 上。
 
-## 5. 评估流程
+## 7. 当前新增诊断工具
 
-### 5.1 样本级评估
+### 7.1 Audit Summary
 
-面向整体答案是否幻觉：
+命令：
 
-- Accuracy
-- Precision
-- Recall
-- F1
-- AUROC
-- Average Precision / PR-AUC
+```bash
+python -m qallmscan audit-summary   --audit-csv outputs/human_audit/deepseek_human_audit_sample.csv   --out-json outputs/analysis/audit/deepseek_human_audit_summary.json   --out-csv outputs/analysis/audit/deepseek_human_audit_summary.csv
+```
 
-### 5.2 Token 级评估
+用途：统计 human-DeepSeek agreement。若人工填写为空，会明确输出 `needs_human_labels`，不计算 agreement。
 
-面向 factual answer tokens 是否得到充分因果支持：
+### 7.2 TruthfulQA Failure Diagnosis
 
-- token-level precision / recall / F1
-- token-level AUROC
-- 支持分数与人工 factuality 标注的一致性分析
+命令：
 
-### 5.3 诊断分析
+```bash
+python -m qallmscan truthfulqa-failure-diagnosis   --result outputs/results/llama-2-7b-hf/truthfulqa_online_5x_standardized/online_scalar_trajectory_v2/answer_level.json   --generations outputs/generations/truthfulqa_online_5x/train_deepseek.jsonl   --generations outputs/generations/truthfulqa_online_5x/test_deepseek.jsonl   --out-dir outputs/analysis/truthfulqa_failure_diagnosis/online_scalar_trajectory_v2
+```
 
-- 按答案长度分桶
-- 按问题类型分桶
-- 按事实型 token 类型分桶
-- 按模型层区间分桶
+输出：按 answer length、question category、DeepSeek confidence、generation entropy 分桶的 top3 AUROC、early 25% AUROC 和 alert FPR/recall。
 
-### 5.4 外部 API Judge 审计
+### 7.3 Target Calibration Analysis
 
-对于已经保存的模型真实生成回答，可选调用外部 LLM API 做 correctness judge，并与项目内置启发式 judge 对比。当前实现目标是辅助审计自动标注质量，而不是替代正式数据集标签或人工标注。
+命令示例：
 
-- 输入：`data/*_generations/*.jsonl` 中保存的 `question`、`generated_answer`、`reference_answers`
-- 默认 provider：DeepSeek OpenAI-compatible API
-- 默认模型：`deepseek-chat`
-- 输出：带 `api_judge` 字段的 generation JSONL
-- 命令行诊断：总样本数、两类 judge 的正确数、一致率、2x2 confusion matrix、disagreement 样例
+```bash
+python -m qallmscan online-calibration-analysis   --checkpoint outputs/checkpoints/llama-2-7b-hf/cross_dataset_online/halueval_qa_online_to_truthfulqa_online_5x/online_scalar_trajectory_v2/horizon_logreg_standardized.pt   --test-features outputs/features/llama-2-7b-hf/truthfulqa_online_5x/selected/online_scalar_trajectory_v2/test.npz   --calibration-source-features outputs/features/llama-2-7b-hf/truthfulqa_online_5x/selected/online_scalar_trajectory_v2/train.npz   --out outputs/analysis/target_calibration/halueval_to_truthfulqa_online_scalar_trajectory_v2.json
+```
 
-## 6. 消融实验
+比较：fixed threshold、Platt/logistic calibration、isotonic calibration。
 
-建议至少覆盖以下方向：
+### 7.4 TruthfulQA Method Sweep
 
-### 6.1 条件信息消融
+命令：
 
-- 仅 question-conditioned token scan
-- 仅 layer-level scan
-- question + layer joint scan
+```bash
+DEVICE=cuda bash scripts/run_truthfulqa_method_sweep.sh
+```
 
-### 6.2 答案定位消融
+该脚本从 TruthfulQA train 按 question 切 train/dev，测试 horizon weights、aggregator 和 alert-ranking loss，不再把 test 当 dev。
 
-- 仅扫描全部 answer tokens
-- 仅扫描 factual tokens
-- factual tokens + 邻域窗口
+## 8. 下一阶段验收线
 
-### 6.3 层区间消融
+短期目标：
 
-- 前层
-- 中层
-- 后层
-- 中后层联合
+- 完成人工审计并报告 TruthfulQA/HaluEval agreement。
+- 解释 TruthfulQA 弱点来自标签噪声、样本规模、问题类别、长度差异还是校准偏移。
+- target calibration 后 TruthfulQA empirical FPR 控制在 `0.08-0.15`。
+- TruthfulQA in-domain top3 AUROC 尝试提升到 `>=0.70`，early 25% 到 `>=0.68`。
 
-### 6.4 聚合策略消融
+A 会风险判断：
 
-- max pooling
-- mean pooling
-- top-k pooling
-- learned aggregation
+- 若 HaluEval 强结果稳定、TruthfulQA 可解释且校准可控，有形成完整证据链的可能。
+- 若 TruthfulQA 长期停在 `0.65` 且人工审计发现标签噪声高，主张应收缩为 “LLM-judge-labeled early-warning risk”。
+- 新模型实验应放在 TruthfulQA 问题解释清楚之后，默认先跑 Llama-3.2-3B-Instruct 的 HaluEval online。
 
-### 6.5 问题关键 token 来源消融
+## 9. 非目标
 
-- 人工标注 key tokens
-- 规则抽取 key tokens
-- 自动注意力/梯度候选 key tokens
+当前阶段暂不追求：
 
-## 7. 实现优先级
+- 大规模多模型矩阵。
+- 把 synthetic contrastive direction 作为主贡献。
+- 重新生成大量答案或重复调用 DeepSeek。
+- 分布式训练系统。
 
-### P0
+优先级是把已有特征吃透，形成可信、可复现、可解释的 early-warning 证据链。
+## 10. 当前方法强化包
 
-- 数据 schema 与校验
-- CLI 入口
-- 配置对象
-- 扫描接口定义
-- 训练/评估空流程
-- 基础测试
+为了把结果从 online 特征有效推进到可发表证据链，当前新增一组不重新生成答案、不重新调用 judge 的分析与消融。
 
-### P1
+### 10.1 主张收敛
 
-- JSONL 数据加载器
-- 扫描结果数据结构
-- 简单指标实现
-- 结果导出
+当前论文主张收敛为：
 
-### P2
+> 短事实型 QA 中，大模型在生成早期的解码动态会系统性暴露最终错误风险；ODD-HEW 通过 horizon-aware trajectory risk modeling 实现可解释的幻觉早期预警。
 
-- 模型适配器
-- teacher forcing 缓存
-- token-level causal scan 实现
-- layer-level causal scan 实现
+SciQ 与 HaluEval 作为主证据，TruthfulQA 作为 hard-case/boundary analysis。这样比泛泛声称内部状态能检测幻觉更窄，但证据链更硬。
 
-### P3
+### 10.2 新增解释性工具
 
-- 联合得分聚合
-- 轻量判别器训练
-- 消融实验脚本
-- 结果可视化
+命令示例：
 
-## 8. 非目标
+```bash
+python -m qallmscan.online_interpretability \
+  --result outputs/results/llama-2-7b-hf/sciq_online_standardized_baselines/online_scalar_trajectory_v2/answer_level.json \
+  --generations outputs/generations/sciq_online/test_deepseek.jsonl \
+  --out-dir outputs/analysis/interpretability/sciq_online/online_scalar_trajectory_v2 \
+  --device cuda
+```
 
-当前阶段不追求：
+输出：
 
-- SOTA 效果
-- 通用多模型统一兼容
-- 分布式训练
-- 大规模实验调度系统
+- `trajectory_curves.csv/json`：正确 vs 错误答案的平均 risk、NLL、entropy、margin、top1 probability 曲线。
+- `horizon_summary.csv/json`：early 25/50/75/100 的分组统计。
+- `case_studies.jsonl`：成功 early-warning、误报、漏报、低风险正确样本。
 
-当前阶段的成功标准是：接口清晰、流程可跑、文档完整、方便后续快速迭代。
+### 10.3 新增系数与特征组重要性
+
+命令示例：
+
+```bash
+python -m qallmscan.online_feature_importance \
+  --checkpoint outputs/checkpoints/llama-2-7b-hf/sciq_online_standardized_baselines/online_scalar_trajectory_v2/horizon_logreg_standardized.pt \
+  --out-dir outputs/analysis/feature_importance/sciq_online/online_scalar_trajectory_v2
+```
+
+输出：
+
+- `feature_importance.csv/json`：标准化 logistic 系数排名。
+- `group_importance.csv/json`：按 length/progress、current uncertainty、NLL trajectory、entropy trajectory、margin/confidence trajectory、early aggregates 汇总的重要性。
+
+### 10.4 新增轨迹消融
+
+新增配置：
+
+- `online_scalar_trajectory_v2_no_traj_nll.json`
+- `online_scalar_trajectory_v2_no_traj_entropy.json`
+- `online_scalar_trajectory_v2_no_traj_margin.json`
+- `online_scalar_trajectory_v2_no_length.json`
+
+这些配置用于回答审稿人最可能问的问题：主方法是否只是 NLL/entropy/长度的副作用，还是 trajectory dynamics 本身在贡献信号。
+
+一键脚本：
+
+```bash
+DEVICE=cuda bash scripts/run_odd_hew_evidence_package.sh
+python scripts/build_odd_hew_paper_tables.py
+```
+
+脚本默认复用 SciQ 已有 `compact/selected/checkpoint` 产物，不重新跑 Llama2 或 DeepSeek。HaluEval 当前只剩 test 级特征，脚本会导出能复用的解释性/importance；完整 HaluEval 消融需要从可复现流程重建 train/dev selected features。
+
+## 11. SciQ Non-Empty 严格实验
+
+为控制 SciQ 中空回答混杂，新增严格协议：根据 judged generation 文本按 answer group 过滤，train/dev/test 全部移除空回答后重新训练，同时报告 full checkpoint 的 filtered-eval。
+
+当前结果：
+
+- 原始 SciQ full：top3 AUROC `0.8283`，其中 `240/1000` 为全错的空回答。
+- empty-output 后验 oracle：AUROC `0.7290`。该结果只用于诊断，不属于在线方法。
+- non-empty filtered-retrain 共 `760` 个 test answers，错误 `284`、正确 `476`。
+- scalar+trajectory：top3 AUROC `0.6920`，early25 AUROC `0.7032`。
+- scalar-only：top3 AUROC `0.7068`，与完整方法差异不显著。
+- scalar+trajectory no-length：top3 AUROC `0.7167`，early25 AUROC `0.7203`，显著优于包含长度特征的完整方法。
+- trajectory-only：top3 AUROC `0.6280`；length-only：`0.4958`。
+
+解释：full SciQ 强结果确实部分受空回答影响；排除空回答后仍存在中等 early-warning 信号，但 trajectory 相对 scalar-only 的独立增益不稳定。显式 length/progress 在严格子集上产生负迁移，因此后续短事实 QA 主方法应默认采用 no-length 版本，并把 full 与 non-empty 结果并列报告。
+
+复现命令：
+
+```bash
+DEVICE=cuda NUM_BOOTSTRAP=2000 bash scripts/run_sciq_non_empty_strict.sh
+python scripts/build_odd_hew_paper_tables.py
+```
+
+## 12. HaluEval 与 SciQ 统一严格表
+
+为避免 HaluEval 和 SciQ 使用不一致的报告协议，新增统一严格表：
+
+- full test：保留所有自然生成答案，包括空回答。
+- non-empty strict test：移除空回答后重新训练、重新校准、重新测试。
+- empty-output diagnostic：只看生成答案是否为空，作为后验诊断，不作为在线方法。
+
+统一输出：
+
+- `outputs/analysis/paper_tables/strict_main_results.csv/json`
+- `outputs/analysis/paper_tables/strict_bootstrap_deltas.csv/json`
+- `outputs/analysis/paper_tables/empty_output_diagnostics.csv/json`
+
+当前关键结果：
+
+- HaluEval full：完整的“当前不确定性 + 动态变化”方法 top3 AUROC `0.7851`，early25 AUROC `0.7963`。
+- HaluEval non-empty strict：去掉 `386/2000` 个空回答后，完整方法仍有 top3 AUROC `0.7937`，early25 AUROC `0.7938`；去掉长度/进度后 top3 AUROC `0.7898`，说明 HaluEval 的主信号不是空回答或长度捷径。
+- SciQ full：完整方法 top3 AUROC `0.8283`，early25 AUROC `0.8357`；但空回答诊断 AUROC `0.7290`，说明 full 设置明显受到空回答影响。
+- SciQ non-empty strict：去掉 `240/1000` 个空回答后，推荐使用“去掉长度/进度后的当前不确定性 + 动态变化”，top3 AUROC `0.7167`，early25 AUROC `0.7203`。
+
+严格表结论：HaluEval 是当前最硬的主证据，non-empty 后仍保持强 early-warning；SciQ 支持短事实 QA 中存在信号，但必须用 non-empty strict 和 no-length 版本报告，避免把空回答和长度副作用误写成方法贡献。
+
+复现命令：
+
+```bash
+DEVICE=cuda BATCH_SIZE=16 NUM_BOOTSTRAP=2000 bash scripts/run_halueval_non_empty_strict.sh
+DEVICE=cuda NUM_BOOTSTRAP=2000 bash scripts/run_sciq_non_empty_strict.sh
+python scripts/build_odd_hew_paper_tables.py
+```
+
+## 13. TriviaQA 在线实验接入
+
+TriviaQA 只接入当前 ODD-HEW 主线，不恢复 teacher-forcing、self-contrastive 或旧的内部层扫描流程。协议与 SciQ/HaluEval 保持一致：闭卷自然生成、DeepSeek 判正误、在线解码特征、动态轨迹特征、标准 baseline、non-empty strict、空回答诊断和统一严格表。
+
+首轮设置：
+
+- HuggingFace 数据源默认 `trivia_qa`，配置 `rc.nocontext`；若不可用，fallback 到 `mandarjoshi/trivia_qa`。
+- 原始数据缓存到 `data/triviaqa_raw/`。
+- 闭卷输入写到 `data/triviaqa_online/train_questions.jsonl`、`dev_questions.jsonl`、`test_questions.jsonl`。
+- `train=2000` 从 train split 抽样；`dev=1000` 和 `test=1000` 从 validation split 按 question 无交叉切分。
+- public test split 不用于首轮实验，因为不保证可获得 reference answer。
+- 模型 prompt 只包含 question；answer value、aliases、normalized aliases 只用于 reference/judge，不进入 prompt。
+
+复现命令：
+
+```bash
+TRAIN_LIMIT=20 DEV_LIMIT=20 TEST_LIMIT=20 NUM_BOOTSTRAP=100 DEVICE=cuda bash scripts/run_triviaqa_online_standardized_baselines.sh
+DEVICE=cuda NUM_BOOTSTRAP=100 bash scripts/run_triviaqa_non_empty_strict.sh
+python scripts/build_odd_hew_paper_tables.py
+```
+
+正式首轮命令：
+
+```bash
+TRAIN_LIMIT=2000 DEV_LIMIT=1000 TEST_LIMIT=1000 DEVICE=cuda NUM_BOOTSTRAP=2000 bash scripts/run_triviaqa_online_standardized_baselines.sh
+DEVICE=cuda NUM_BOOTSTRAP=2000 bash scripts/run_triviaqa_non_empty_strict.sh
+python scripts/build_odd_hew_paper_tables.py
+```
+
+输出目录：
+
+- `outputs/generations/triviaqa_online/`
+- `outputs/features/llama-2-7b-hf/triviaqa_online/`
+- `outputs/checkpoints/llama-2-7b-hf/triviaqa_online_standardized_baselines/`
+- `outputs/results/llama-2-7b-hf/triviaqa_online_standardized_baselines/`
+- `outputs/analysis/triviaqa_online_standardized_baselines/`
+- `outputs/features/llama-2-7b-hf/triviaqa_online_non_empty_strict/`
+- `outputs/checkpoints/llama-2-7b-hf/triviaqa_online_non_empty_strict/`
+- `outputs/results/llama-2-7b-hf/triviaqa_online_non_empty_strict/`
+- `outputs/analysis/triviaqa_online_non_empty_strict/`
+
+统一论文表 `strict_main_results.csv/json`、`strict_bootstrap_deltas.csv/json`、`empty_output_diagnostics.csv/json` 已包含 TriviaQA 行；缺失方法会显式标记为 `missing`。

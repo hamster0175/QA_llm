@@ -1,0 +1,31 @@
+model_name: detector-only
+max_length: 1
+selected_layers:
+  - 0
+feature_output_path: outputs/checkpoints/horizon_alert_logistic_regression.pt
+detector_config:
+  detector_type: logistic_regression
+  logistic_regression:
+    lr: 0.01
+    epochs: 100
+    class_weight: 1.0
+    ranking_gamma: 0.2
+    ranking_weight: 1.0
+  horizon_training:
+    horizons:
+      - 0.25
+      - 0.5
+      - 0.75
+      - 1.0
+    aggregator: mean
+    top_k: 3
+    monotonic_weight: 0.05
+    step_loss_weight: 1.0
+    alert_ranking_weight: 0.1
+    alert_ranking_margin: 0.05
+    alert_ranking_horizons:
+      - 0.25
+      - 0.5
+    alert_negative_fraction: 0.1
+    alert_aggregator: max
+seed: 42

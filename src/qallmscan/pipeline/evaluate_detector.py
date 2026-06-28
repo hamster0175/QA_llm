@@ -71,7 +71,7 @@ def run_evaluation(
     model.to(resolve_device(requested_device))
     model.eval()
 
-    tensors = _records_to_tensors(records, device=resolve_device(requested_device), torch=torch)
+    tensors = _records_to_tensors(records, device=resolve_device(requested_device), torch=torch, feature_scaler=checkpoint.get("feature_scaler"))
     scores = _predict_scores(model=model, features=tensors["features"], torch=torch)
     labels = tensors["labels"].detach().cpu().numpy()
     threshold = float(checkpoint.get("best_threshold", 0.5))
@@ -85,6 +85,7 @@ def run_evaluation(
         "threshold_tuned": _metrics_to_dict(threshold_tuned, threshold=threshold),
         "threshold_tuned_accuracy": _metrics_to_dict(threshold_tuned_accuracy, threshold=accuracy_threshold),
         "pair_level": compute_pair_level_metrics(records, scores),
+        "score_diagnostics": _score_diagnostics(scores=scores, labels=labels),
         "feature_importance": _compute_permutation_importance(
             model=model,
             tensors=tensors,
@@ -98,6 +99,30 @@ def run_evaluation(
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
+
+
+def _score_diagnostics(*, scores: np.ndarray, labels: np.ndarray) -> dict[str, Any]:
+    """Summarize detector score distribution to catch saturated checkpoints."""
+    flat_scores = np.asarray(scores, dtype=np.float64).reshape(-1)
+    flat_labels = np.asarray(labels, dtype=np.int64).reshape(-1)
+    by_label: dict[str, dict[str, float]] = {}
+    for label in sorted(set(int(value) for value in flat_labels.tolist())):
+        values = flat_scores[flat_labels == label]
+        by_label[str(label)] = {
+            "count": int(values.size),
+            "mean": float(values.mean()) if values.size else 0.0,
+            "std": float(values.std()) if values.size else 0.0,
+        }
+    return {
+        "min": float(flat_scores.min()),
+        "max": float(flat_scores.max()),
+        "mean": float(flat_scores.mean()),
+        "std": float(flat_scores.std()),
+        "unique_rounded_6": int(len(set(np.round(flat_scores, 6).tolist()))),
+        "all_scores_ge_0_5": bool(np.all(flat_scores >= 0.5)),
+        "all_scores_le_0_5": bool(np.all(flat_scores <= 0.5)),
+        "by_label": by_label,
+    }
 
 
 def _group_metrics_by_dataset(records: list[dict[str, Any]], scores: np.ndarray) -> dict[str, dict[str, float]]:

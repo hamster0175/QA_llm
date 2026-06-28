@@ -1,0 +1,56 @@
+model_name: meta-llama/Llama-2-7b-hf
+max_length: 1024
+selected_layers:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 26
+  - 27
+  - 28
+  - 29
+  - 30
+  - 31
+feature_output_path: outputs/features/truthfulqa_flow_d_synthetic_to_natural_prefix_llama2_7b_features.jsonl
+detector_config:
+  aggregation: topk_mean
+  threshold: 0.6
+  use_reference_overlap: true
+  enable_edge_sensitivity: false
+  attn_implementation: eager
+  feature_set: full
+  feature_groups:
+    include_scoring: true
+    include_uncertainty: true
+    include_hidden: true
+    include_layer: true
+    include_token: false
+    include_edge: false
+    include_margin: true
+  answer_mask_mode: factual
+  top_k: 5
+  normalize_scores: true
+  local_files_only: true
+seed: 42

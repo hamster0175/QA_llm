@@ -1,0 +1,31 @@
+{
+  "description": "Low-dimensional transfer test: selected CE-NLL layer features plus layer-derived counterfactual direction features.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": true,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": true,
+    "use_margin": false,
+    "layer_indices": [
+      15,
+      18,
+      28,
+      29,
+      30,
+      31
+    ],
+    "layer_feature_types": [
+      "ce_nll"
+    ],
+    "include_layer_aggregates": false,
+    "direction_source_prefixes": [
+      "layer"
+    ],
+    "direction_group_prefixes": [
+      "layer"
+    ]
+  }
+}

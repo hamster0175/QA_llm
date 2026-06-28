@@ -1,0 +1,68 @@
+{
+  "overall": {
+    "auroc": 0.7969320672023374,
+    "auprc": 0.8460331863912793,
+    "f1": 0.4255319148936171,
+    "accuracy": 0.6351351351351351,
+    "precision": 1.0,
+    "recall": 0.2702702702702703,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.7969320672023374,
+    "auprc": 0.8460331863912793,
+    "f1": 0.7567567567567567,
+    "accuracy": 0.7567567567567568,
+    "precision": 0.7567567567567568,
+    "recall": 0.7567567567567568,
+    "threshold": 0.39
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.7969320672023374,
+    "auprc": 0.8460331863912793,
+    "f1": 0.746268656716418,
+    "accuracy": 0.7702702702702703,
+    "precision": 0.8333333333333334,
+    "recall": 0.6756756756756757,
+    "threshold": 0.41000000000000003
+  },
+  "pair_level": {
+    "pair_accuracy": 0.8648648648648649,
+    "num_pairs": 37.0,
+    "num_ties": 1.0,
+    "mean_score_margin": 0.0979807753417943
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.7969320672023374,
+    "by_feature": {
+      "layer.ce_margin.layer_16": 0.1102994886778671,
+      "layer.ce_nll_max": 0.10883856829802774,
+      "layer.ce_margin_mean": 0.060628195763330894,
+      "layer.ce_margin.layer_28": 0.037983929875821776,
+      "layer.ce_nll.layer_20": 0.0328707085463843,
+      "layer.ce_nll.layer_16": 0.019722425127830512,
+      "layer.ce_margin.layer_20": 0.014609203798393033,
+      "layer.ce_margin_max": 0.005113221329437478,
+      "layer.ce_nll_mean": 0.0014609203798392478,
+      "layer.ce_nll.layer_24": 0.0,
+      "layer.ce_margin.layer_24": 0.0,
+      "layer.ce_margin.layer_12": -0.007304601899196572,
+      "layer.ce_nll.layer_12": -0.015339663988312657,
+      "layer.ce_nll.layer_28": -0.02994886778670569
+    },
+    "by_group": {
+      "layer": 0.2651570489408326
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_self_contrastive": {
+      "auroc": 0.7969320672023374,
+      "auprc": 0.8460331863912793,
+      "f1": 0.4255319148936171,
+      "accuracy": 0.6351351351351351,
+      "precision": 1.0,
+      "recall": 0.2702702702702703,
+      "threshold": 0.5
+    }
+  }
+}

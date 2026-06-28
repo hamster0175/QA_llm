@@ -1,0 +1,64 @@
+{
+  "overall": {
+    "auroc": 0.49289709560867145,
+    "auprc": 0.7672612742534399,
+    "f1": 0.8801369863013698,
+    "accuracy": 0.7859327217125383,
+    "precision": 0.7859327217125383,
+    "recall": 1.0,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.49289709560867145,
+    "auprc": 0.7672612742534399,
+    "f1": 0.8786772600386514,
+    "accuracy": 0.7840214067278287,
+    "precision": 0.7866205305651672,
+    "recall": 0.995136186770428,
+    "threshold": 0.58
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.49289709560867145,
+    "auprc": 0.7672612742534399,
+    "f1": 0.6662899124046341,
+    "accuracy": 0.5485474006116208,
+    "precision": 0.7950101146325017,
+    "recall": 0.5734435797665369,
+    "threshold": 0.74
+  },
+  "pair_level": {
+    "pair_accuracy": 0.0,
+    "num_pairs": 0.0,
+    "num_ties": 0.0,
+    "mean_score_margin": 0.0
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.49289709560867145,
+    "by_feature": {
+      "direction.synthetic_global_projection": 0.02899093246247908,
+      "direction.synthetic_mean_norm_projection": 0.02634102279043915,
+      "direction.synthetic_token_std_projection": 0.02352261673151751,
+      "direction.synthetic_mean_norm_cosine": 0.000974499722067812,
+      "direction.synthetic_mean_drift_cosine": 0.0003091995553085036,
+      "direction.synthetic_token_std_cosine": -0.0003135422456920778,
+      "direction.synthetic_global_cosine": -0.002464911061700936,
+      "direction.synthetic_mean_drift_projection": -0.005112215119510877,
+      "direction.synthetic_last_norm_cosine": -0.005654182879377467,
+      "direction.synthetic_last_norm_projection": -0.03458866036687047
+    },
+    "by_group": {
+      "direction": 0.000218003057254057
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_online_generation_full_natural_test": {
+      "auroc": 0.49289709560867145,
+      "auprc": 0.7672612742534399,
+      "f1": 0.8801369863013698,
+      "accuracy": 0.7859327217125383,
+      "precision": 0.7859327217125383,
+      "recall": 1.0,
+      "threshold": 0.5
+    }
+  }
+}

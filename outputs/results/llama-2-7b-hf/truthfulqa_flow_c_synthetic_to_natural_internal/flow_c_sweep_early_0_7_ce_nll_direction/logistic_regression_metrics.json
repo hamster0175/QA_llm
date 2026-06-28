@@ -1,0 +1,67 @@
+{
+  "overall": {
+    "auroc": 0.5500365230094959,
+    "auprc": 0.5384642580770781,
+    "f1": 0.36363636363636365,
+    "accuracy": 0.527027027027027,
+    "precision": 0.5555555555555556,
+    "recall": 0.2702702702702703,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.5500365230094959,
+    "auprc": 0.5384642580770781,
+    "f1": 0.6727272727272727,
+    "accuracy": 0.5135135135135135,
+    "precision": 0.5068493150684932,
+    "recall": 1.0,
+    "threshold": 0.21
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.5500365230094959,
+    "auprc": 0.5384642580770781,
+    "f1": 0.5974025974025973,
+    "accuracy": 0.581081081081081,
+    "precision": 0.575,
+    "recall": 0.6216216216216216,
+    "threshold": 0.37
+  },
+  "pair_level": {
+    "pair_accuracy": 0.0,
+    "num_pairs": 0.0,
+    "num_ties": 0.0,
+    "mean_score_margin": 0.0
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.5500365230094959,
+    "by_feature": {
+      "direction.layer_projection": 0.06135865595325041,
+      "direction.global_projection": 0.04821037253469673,
+      "layer.ce_nll.layer_2": 0.015339663988312546,
+      "layer.ce_nll.layer_7": 0.014609203798392922,
+      "direction.layer_cosine": 0.01241782322863405,
+      "layer.ce_nll.layer_1": 0.005113221329437367,
+      "direction.global_cosine": 0.0029218407596784957,
+      "layer.ce_nll.layer_5": 0.0014609203798392478,
+      "layer.ce_nll.layer_0": -1.1102230246251565e-16,
+      "layer.ce_nll.layer_4": -0.007304601899196572,
+      "layer.ce_nll.layer_6": -0.008035062089116307,
+      "layer.ce_nll.layer_3": -0.01387874360847341
+    },
+    "by_group": {
+      "direction": 0.1329437545653761,
+      "layer": -0.07085463842220607
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_deepseek_labeled": {
+      "auroc": 0.5500365230094959,
+      "auprc": 0.5384642580770781,
+      "f1": 0.36363636363636365,
+      "accuracy": 0.527027027027027,
+      "precision": 0.5555555555555556,
+      "recall": 0.2702702702702703,
+      "threshold": 0.5
+    }
+  }
+}

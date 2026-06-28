@@ -1,0 +1,17 @@
+{
+  "description": "Online scalar process features plus synthetic contrastive direction projections.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": false,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": true,
+    "use_online": true,
+    "online_feature_groups": [
+      "scalar"
+    ],
+    "direction_already_augmented": true
+  }
+}

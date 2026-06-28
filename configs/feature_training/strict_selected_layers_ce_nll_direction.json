@@ -1,0 +1,36 @@
+{
+  "description": "Main strict ablation: selected CE-NLL layers plus direction estimated from exactly those selected CE-NLL features.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": true,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": true,
+    "use_margin": false,
+    "layer_indices": [
+      15,
+      18,
+      28,
+      29,
+      30,
+      31
+    ],
+    "layer_feature_types": [
+      "ce_nll"
+    ],
+    "include_layer_aggregates": false,
+    "direction_group_prefixes": [
+      "layer"
+    ],
+    "direction_source_feature_names": [
+      "layer.ce_nll.layer_15",
+      "layer.ce_nll.layer_18",
+      "layer.ce_nll.layer_28",
+      "layer.ce_nll.layer_29",
+      "layer.ce_nll.layer_30",
+      "layer.ce_nll.layer_31"
+    ]
+  }
+}

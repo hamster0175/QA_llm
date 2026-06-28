@@ -1,0 +1,400 @@
+{
+  "checkpoint": "outputs/checkpoints/qwen2-7b-instruct/sciq_online_smoke_standardized_baselines/online_scalar_trajectory_v2_shuffled_label/horizon_logreg_standardized.pt",
+  "features": "outputs/features/qwen2-7b-instruct/sciq_online_smoke/selected_standardized_baselines/online_scalar_trajectory_v2_shuffled_label/test.npz",
+  "calibration_features": "outputs/features/qwen2-7b-instruct/sciq_online_smoke/selected_standardized_baselines/online_scalar_trajectory_v2_shuffled_label/dev.npz",
+  "num_step_rows": 610,
+  "num_answers": 20,
+  "feature_dim": 53,
+  "step_label_counts": {
+    "1": 610
+  },
+  "answer_label_counts": {
+    "1": 20
+  },
+  "score_diagnostics": {
+    "min": 0.3205726742744446,
+    "max": 0.7931674718856812,
+    "mean": 0.4954303757577646,
+    "std": 0.06463975500458814,
+    "unique_rounded_6": 590,
+    "all_scores_ge_0_5": false,
+    "all_scores_le_0_5": false,
+    "by_label": {
+      "1": {
+        "count": 610,
+        "mean": 0.4954303757577646,
+        "std": 0.06463975500458814
+      }
+    }
+  },
+  "answer_level": {
+    "last": {
+      "auroc": 0.0,
+      "auprc": 1.0,
+      "accuracy": 0.75,
+      "f1": 0.8571428571428571,
+      "precision": 1.0,
+      "recall": 0.75
+    },
+    "mean": {
+      "auroc": 0.0,
+      "auprc": 1.0,
+      "accuracy": 0.65,
+      "f1": 0.787878787878788,
+      "precision": 1.0,
+      "recall": 0.65
+    },
+    "max": {
+      "auroc": 0.0,
+      "auprc": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "top3_mean": {
+      "auroc": 0.0,
+      "auprc": 1.0,
+      "accuracy": 0.95,
+      "f1": 0.9743589743589743,
+      "precision": 1.0,
+      "recall": 0.95
+    },
+    "slope": {
+      "auroc": 0.0,
+      "auprc": 1.0,
+      "accuracy": 0.05,
+      "f1": 0.09523809523809523,
+      "precision": 1.0,
+      "recall": 0.05
+    }
+  },
+  "early_warning": {
+    "0.25": {
+      "last": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.1,
+        "f1": 0.18181818181818182,
+        "precision": 1.0,
+        "recall": 0.1
+      },
+      "mean": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.1,
+        "f1": 0.18181818181818182,
+        "precision": 1.0,
+        "recall": 0.1
+      },
+      "max": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "top3_mean": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.75,
+        "f1": 0.8571428571428571,
+        "precision": 1.0,
+        "recall": 0.75
+      }
+    },
+    "0.50": {
+      "last": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.6,
+        "f1": 0.7499999999999999,
+        "precision": 1.0,
+        "recall": 0.6
+      },
+      "mean": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.1,
+        "f1": 0.18181818181818182,
+        "precision": 1.0,
+        "recall": 0.1
+      },
+      "max": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "top3_mean": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.95,
+        "f1": 0.9743589743589743,
+        "precision": 1.0,
+        "recall": 0.95
+      }
+    },
+    "0.75": {
+      "last": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.75,
+        "f1": 0.8571428571428571,
+        "precision": 1.0,
+        "recall": 0.75
+      },
+      "mean": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.7,
+        "f1": 0.8235294117647058,
+        "precision": 1.0,
+        "recall": 0.7
+      },
+      "max": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "top3_mean": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.95,
+        "f1": 0.9743589743589743,
+        "precision": 1.0,
+        "recall": 0.95
+      }
+    },
+    "1.00": {
+      "last": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.75,
+        "f1": 0.8571428571428571,
+        "precision": 1.0,
+        "recall": 0.75
+      },
+      "mean": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.65,
+        "f1": 0.787878787878788,
+        "precision": 1.0,
+        "recall": 0.65
+      },
+      "max": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "top3_mean": {
+        "auroc": 0.0,
+        "auprc": 1.0,
+        "accuracy": 0.95,
+        "f1": 0.9743589743589743,
+        "precision": 1.0,
+        "recall": 0.95
+      }
+    }
+  },
+  "fixed_fpr_alerts": {
+    "0.25": {
+      "0.05": {
+        "target_fpr": 0.05,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      },
+      "0.10": {
+        "target_fpr": 0.1,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      },
+      "0.20": {
+        "target_fpr": 0.2,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      }
+    },
+    "0.50": {
+      "0.05": {
+        "target_fpr": 0.05,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      },
+      "0.10": {
+        "target_fpr": 0.1,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      },
+      "0.20": {
+        "target_fpr": 0.2,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      }
+    },
+    "0.75": {
+      "0.05": {
+        "target_fpr": 0.05,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      },
+      "0.10": {
+        "target_fpr": 0.1,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      },
+      "0.20": {
+        "target_fpr": 0.2,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      }
+    },
+    "1.00": {
+      "0.05": {
+        "target_fpr": 0.05,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      },
+      "0.10": {
+        "target_fpr": 0.1,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      },
+      "0.20": {
+        "target_fpr": 0.2,
+        "threshold": 1.0,
+        "threshold_source": "calibration",
+        "calibration_empirical_fpr": 0.0,
+        "calibration_num_negative": 0.0,
+        "empirical_fpr": 0.0,
+        "alert_recall": 0.0,
+        "alert_precision": 0.0,
+        "avg_alert_prefix_fraction": 1.0,
+        "avg_lead_fraction": 0.0,
+        "num_alerted_positive": 0.0,
+        "num_positive": 20.0,
+        "num_negative": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,134 @@
+[
+  {
+    "group": "early_aggregates",
+    "num_features": 18,
+    "sum_abs_coefficient": 1.5054472613846883,
+    "mean_abs_coefficient": 0.08363595896581602,
+    "max_abs_coefficient": 0.15892979502677917,
+    "signed_sum_coefficient": 0.37238348240498453,
+    "share_abs_coefficient": 0.3935385578767908,
+    "dataset": "sciq_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "current_uncertainty",
+    "num_features": 13,
+    "sum_abs_coefficient": 0.9834533613175154,
+    "mean_abs_coefficient": 0.07565025856288579,
+    "max_abs_coefficient": 0.1558363437652588,
+    "signed_sum_coefficient": 0.4059967119246721,
+    "share_abs_coefficient": 0.257084274872569,
+    "dataset": "sciq_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "margin_confidence_trajectory",
+    "num_features": 6,
+    "sum_abs_coefficient": 0.40270191617310047,
+    "mean_abs_coefficient": 0.06711698602885008,
+    "max_abs_coefficient": 0.16779738664627075,
+    "signed_sum_coefficient": -0.27004541642963886,
+    "share_abs_coefficient": 0.10527019804015975,
+    "dataset": "sciq_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "entropy_trajectory",
+    "num_features": 5,
+    "sum_abs_coefficient": 0.36059384793043137,
+    "mean_abs_coefficient": 0.07211876958608628,
+    "max_abs_coefficient": 0.15688471496105194,
+    "signed_sum_coefficient": -0.36059384793043137,
+    "share_abs_coefficient": 0.09426273940892507,
+    "dataset": "sciq_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "nll_trajectory",
+    "num_features": 6,
+    "sum_abs_coefficient": 0.3187077296897769,
+    "mean_abs_coefficient": 0.05311795494829615,
+    "max_abs_coefficient": 0.12619683146476746,
+    "signed_sum_coefficient": 0.005794228054583073,
+    "share_abs_coefficient": 0.0833133006671638,
+    "dataset": "sciq_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "length_progress",
+    "num_features": 5,
+    "sum_abs_coefficient": 0.25450823828577995,
+    "mean_abs_coefficient": 0.05090164765715599,
+    "max_abs_coefficient": 0.0746573880314827,
+    "signed_sum_coefficient": 0.19014864042401314,
+    "share_abs_coefficient": 0.06653092913439151,
+    "dataset": "sciq_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "early_aggregates",
+    "num_features": 18,
+    "sum_abs_coefficient": 1.4708859976381063,
+    "mean_abs_coefficient": 0.08171588875767258,
+    "max_abs_coefficient": 0.15147314965724945,
+    "signed_sum_coefficient": 0.3004827667027712,
+    "share_abs_coefficient": 0.39830322591914985,
+    "dataset": "halueval_qa_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "current_uncertainty",
+    "num_features": 13,
+    "sum_abs_coefficient": 0.9392968937754631,
+    "mean_abs_coefficient": 0.07225360721349716,
+    "max_abs_coefficient": 0.14624661207199097,
+    "signed_sum_coefficient": 0.39978335052728653,
+    "share_abs_coefficient": 0.2543534872773008,
+    "dataset": "halueval_qa_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "nll_trajectory",
+    "num_features": 6,
+    "sum_abs_coefficient": 0.3805540418252349,
+    "mean_abs_coefficient": 0.06342567363753915,
+    "max_abs_coefficient": 0.11963030695915222,
+    "signed_sum_coefficient": 0.02483049686998129,
+    "share_abs_coefficient": 0.10305074814700597,
+    "dataset": "halueval_qa_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "entropy_trajectory",
+    "num_features": 5,
+    "sum_abs_coefficient": 0.33730005472898483,
+    "mean_abs_coefficient": 0.06746001094579697,
+    "max_abs_coefficient": 0.15570402145385742,
+    "signed_sum_coefficient": -0.33730005472898483,
+    "share_abs_coefficient": 0.09133794197306315,
+    "dataset": "halueval_qa_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "margin_confidence_trajectory",
+    "num_features": 6,
+    "sum_abs_coefficient": 0.3361365357413888,
+    "mean_abs_coefficient": 0.05602275595689813,
+    "max_abs_coefficient": 0.13279098272323608,
+    "signed_sum_coefficient": -0.22025221679359674,
+    "share_abs_coefficient": 0.09102287107911089,
+    "dataset": "halueval_qa_online",
+    "method": "online_scalar_trajectory_v2"
+  },
+  {
+    "group": "length_progress",
+    "num_features": 5,
+    "sum_abs_coefficient": 0.2287064278498292,
+    "mean_abs_coefficient": 0.04574128556996584,
+    "max_abs_coefficient": 0.07384148240089417,
+    "signed_sum_coefficient": 0.16434682998806238,
+    "share_abs_coefficient": 0.061931725604369346,
+    "dataset": "halueval_qa_online",
+    "method": "online_scalar_trajectory_v2"
+  }
+]

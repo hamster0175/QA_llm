@@ -12,6 +12,7 @@ from qallmscan.config import load_config
 from qallmscan.data.converters import convert_dataset
 from qallmscan.pipeline.evaluate_detector import run_evaluation
 from qallmscan.pipeline.extract_features import run_feature_extraction
+from qallmscan.features.truth_direction import augment_with_counterfactual_direction
 from qallmscan.pipeline.feature_store import load_feature_records, save_feature_records, select_feature_groups
 from qallmscan.pipeline.train_detector import run_training
 from qallmscan.pipeline.update_layer_features import refresh_layer_features
@@ -30,6 +31,8 @@ class ExperimentConfig:
     feature_config_path: Path | None
     detector_config_path: Path
     detector_config_paths: dict[str, Path]
+    collection_config_path: Path | None
+    training_config_path: Path | None
     max_length: int
     selected_layers: list[int]
     extraction_detector_config: dict[str, Any]
@@ -38,6 +41,8 @@ class ExperimentConfig:
     dataset_subtype: str
     raw_path: Path
     processed_dir: Path
+    train_path: Path | None
+    test_path: Path | None
     test_size: float
     split_seed: int
     overwrite_splits: bool
@@ -83,8 +88,8 @@ def run_experiment(config_path: Path) -> dict[str, Any]:
     dataset_slug = _slugify(config.dataset_name)
     method_slug = _slugify(config.method_name)
 
-    train_jsonl = config.processed_dir / "train.jsonl"
-    test_jsonl = config.processed_dir / "test.jsonl"
+    train_jsonl = config.train_path or config.processed_dir / "train.jsonl"
+    test_jsonl = config.test_path or config.processed_dir / "test.jsonl"
     if config.run_preprocess:
         train_jsonl, test_jsonl = convert_dataset(
             dataset_name=config.dataset_name,
@@ -107,7 +112,9 @@ def run_experiment(config_path: Path) -> dict[str, Any]:
 
     if config.run_extract_features:
         _extract_if_needed(config, feature_config_path, train_jsonl, all_train_features)
+        _release_accelerator_cache()
         _extract_if_needed(config, feature_config_path, test_jsonl, all_test_features)
+        _release_accelerator_cache()
     elif config.run_update_layer_features:
         refresh_layer_features(
             config_path=feature_config_path,
@@ -116,6 +123,7 @@ def run_experiment(config_path: Path) -> dict[str, Any]:
             requested_device=config.device,
             dtype=config.dtype,
         )
+        _release_accelerator_cache()
         refresh_layer_features(
             config_path=feature_config_path,
             data_path=test_jsonl,
@@ -123,17 +131,14 @@ def run_experiment(config_path: Path) -> dict[str, Any]:
             requested_device=config.device,
             dtype=config.dtype,
         )
+        _release_accelerator_cache()
 
     if config.run_train or config.run_test:
-        _prepare_selected_feature_file(
-            source_path=all_train_features,
-            target_path=train_features,
-            selection=config.feature_selection,
-            overwrite=config.overwrite_features or config.run_update_layer_features,
-        )
-        _prepare_selected_feature_file(
-            source_path=all_test_features,
-            target_path=test_features,
+        _prepare_selected_feature_files(
+            train_source_path=all_train_features,
+            test_source_path=all_test_features,
+            train_target_path=train_features,
+            test_target_path=test_features,
             selection=config.feature_selection,
             overwrite=config.overwrite_features or config.run_update_layer_features,
         )
@@ -194,6 +199,8 @@ def load_experiment_config(config_path: Path) -> ExperimentConfig:
         payload = json.load(handle)
 
     model = _resolve_model_payload(payload, base_dir=config_path.parent)
+    collection = _resolve_collection_payload(payload, base_dir=config_path.parent)
+    training = _resolve_training_payload(payload, base_dir=config_path.parent)
     detector = dict(payload.get("detector", {}))
     dataset = _dict(payload, "dataset")
     stages = dict(payload.get("stages", {}))
@@ -208,14 +215,18 @@ def load_experiment_config(config_path: Path) -> ExperimentConfig:
         feature_config_path=Path(model["feature_config"]) if "feature_config" in model else None,
         detector_config_path=_resolve_detector_config_paths(detector, model)[0][1],
         detector_config_paths=dict(_resolve_detector_config_paths(detector, model)),
+        collection_config_path=_resolve_optional_config_path(payload.get("collection_config"), base_dir=config_path.parent),
+        training_config_path=_resolve_optional_config_path(payload.get("training_config"), base_dir=config_path.parent),
         max_length=int(model.get("max_length", 256)),
         selected_layers=[int(layer) for layer in model.get("selected_layers", [4, 8, 12])],
-        extraction_detector_config=_build_extraction_detector_config(model),
-        feature_selection=_resolve_training_feature_selection(payload),
+        extraction_detector_config=_build_extraction_detector_config(model, collection),
+        feature_selection=_resolve_training_feature_selection(payload, training, legacy_collection_payload=collection),
         dataset_name=str(dataset["name"]),
         dataset_subtype=str(dataset.get("subtype", "default")),
         raw_path=Path(dataset["raw_path"]),
         processed_dir=Path(dataset.get("processed_dir", Path("data") / str(dataset["name"]).lower())),
+        train_path=Path(dataset["train_path"]) if "train_path" in dataset else None,
+        test_path=Path(dataset["test_path"]) if "test_path" in dataset else None,
         test_size=float(dataset.get("test_size", 0.2)),
         split_seed=int(dataset.get("split_seed", 42)),
         overwrite_splits=bool(dataset.get("overwrite_splits", False)),
@@ -232,6 +243,22 @@ def load_experiment_config(config_path: Path) -> ExperimentConfig:
         resume_features=bool(runtime.get("resume_features", True)),
         overwrite_features=bool(runtime.get("overwrite_features", False)),
     )
+
+
+def _release_accelerator_cache() -> None:
+    """Release cached accelerator memory between sequential large-model stages."""
+    import gc
+
+    gc.collect()
+    try:
+        import torch  # type: ignore
+    except ImportError:
+        return
+    if hasattr(torch, "cuda") and torch.cuda.is_available():
+        torch.cuda.empty_cache()
+        if hasattr(torch.cuda, "ipc_collect"):
+            torch.cuda.ipc_collect()
+
 
 
 def _extract_if_needed(config: ExperimentConfig, feature_config_path: Path, data_path: Path, feature_path: Path) -> None:
@@ -304,6 +331,65 @@ def _yaml_mapping_lines(mapping: dict[str, Any], indent: int) -> list[str]:
     return lines
 
 
+
+def _prepare_selected_feature_files(
+    train_source_path: Path,
+    test_source_path: Path,
+    train_target_path: Path,
+    test_target_path: Path,
+    selection: dict[str, Any],
+    overwrite: bool,
+) -> None:
+    """Create detector-training feature files, including optional direction features."""
+    if not bool(selection.get("use_direction", False)) or bool(selection.get("direction_already_augmented", False)):
+        _prepare_selected_feature_file(
+            source_path=train_source_path,
+            target_path=train_target_path,
+            selection=selection,
+            overwrite=overwrite,
+        )
+        _prepare_selected_feature_file(
+            source_path=test_source_path,
+            target_path=test_target_path,
+            selection=selection,
+            overwrite=overwrite,
+        )
+        return
+
+    if train_target_path.exists() and test_target_path.exists() and not overwrite:
+        LOGGER.info("Skipping selected feature files because %s and %s already exist", train_target_path, test_target_path)
+        return
+    if not train_source_path.exists():
+        raise FileNotFoundError(f"Full feature file is missing: {train_source_path}")
+    if not test_source_path.exists():
+        raise FileNotFoundError(f"Full feature file is missing: {test_source_path}")
+
+    train_records = load_feature_records(train_source_path)
+    test_records = load_feature_records(test_source_path)
+    direction_config = _direction_config_from_selection(selection)
+    train_records, test_records = augment_with_counterfactual_direction(
+        train_records=train_records,
+        target_records=test_records,
+        config=direction_config,
+    )
+    selected_train = select_feature_groups(train_records, selection)
+    selected_test = select_feature_groups(test_records, selection)
+    save_feature_records(selected_train, train_target_path)
+    save_feature_records(selected_test, test_target_path)
+    LOGGER.info("Saved selected counterfactual-direction features to %s and %s", train_target_path, test_target_path)
+
+
+def _direction_config_from_selection(selection: dict[str, Any]) -> dict[str, Any]:
+    """Extract direction-estimation options from training feature selection."""
+    config: dict[str, Any] = {}
+    if "direction_source_prefixes" in selection:
+        config["source_prefixes"] = selection["direction_source_prefixes"]
+    if "direction_group_prefixes" in selection:
+        config["group_prefixes"] = selection["direction_group_prefixes"]
+    if "direction_source_feature_names" in selection:
+        config["source_feature_names"] = selection["direction_source_feature_names"]
+    return config
+
 def _prepare_selected_feature_file(
     source_path: Path,
     target_path: Path,
@@ -322,9 +408,15 @@ def _prepare_selected_feature_file(
     LOGGER.info("Saved selected features to %s", target_path)
 
 
-def _build_extraction_detector_config(model_payload: dict[str, Any]) -> dict[str, Any]:
+def _build_extraction_detector_config(
+    model_payload: dict[str, Any],
+    collection_payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Build detector_config used only for full LLM feature extraction."""
     extraction_config = dict(model_payload.get("extraction", {}))
+    collection_payload = dict(collection_payload or {})
+    collection_extraction = dict(collection_payload.get("extraction", {}))
+    extraction_config.update(collection_extraction)
     detector_config = {
         "aggregation": extraction_config.get("aggregation", "mean"),
         "threshold": extraction_config.get("threshold", 0.5),
@@ -337,6 +429,15 @@ def _build_extraction_detector_config(model_payload: dict[str, Any]) -> dict[str
         detector_config["attn_implementation"] = extraction_config["attn_implementation"]
     if "selected_heads" in extraction_config:
         detector_config["selected_heads"] = extraction_config["selected_heads"]
+    if "feature_set" in extraction_config:
+        detector_config["feature_set"] = extraction_config["feature_set"]
+    if "feature_groups" in extraction_config:
+        detector_config["feature_groups"] = extraction_config["feature_groups"]
+    if "answer_mask_mode" in extraction_config:
+        detector_config["answer_mask_mode"] = extraction_config["answer_mask_mode"]
+    for key in ("top_k", "normalize_scores"):
+        if key in extraction_config:
+            detector_config[key] = extraction_config[key]
     if "local_files_only" in model_payload:
         detector_config["local_files_only"] = bool(model_payload["local_files_only"])
     if "local_files_only" in extraction_config:
@@ -344,15 +445,56 @@ def _build_extraction_detector_config(model_payload: dict[str, Any]) -> dict[str
     return detector_config
 
 
-def _resolve_training_feature_selection(payload: dict[str, Any]) -> dict[str, Any]:
+def _resolve_training_feature_selection(
+    payload: dict[str, Any],
+    training_payload: dict[str, Any] | None = None,
+    legacy_collection_payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Resolve training-time feature selection from JSON flags."""
-    selection = dict(payload.get("feature_selection", {}))
+    training_payload = dict(training_payload or {})
+    legacy_collection_payload = dict(legacy_collection_payload or {})
+    selection = dict(legacy_collection_payload.get("feature_selection", {}))
+    selection.update(dict(training_payload.get("feature_selection", {})))
+    selection.update(dict(payload.get("feature_selection", {})))
     method = str(payload.get("method", "")).lower()
     presets = {
         "layer_only": {"use_scoring": False, "use_layer": True, "use_token": False, "use_edge": False, "use_margin": True},
         "token_only": {"use_scoring": False, "use_layer": False, "use_token": True, "use_edge": False, "use_margin": True},
         "layer_token": {"use_scoring": False, "use_layer": True, "use_token": True, "use_edge": False, "use_margin": True},
         "full": {"use_scoring": True, "use_layer": True, "use_token": True, "use_edge": True, "use_margin": True},
+        "internal": {
+            "use_scoring": True,
+            "use_layer": True,
+            "use_token": False,
+            "use_edge": False,
+            "use_margin": True,
+            "use_hidden": True,
+            "use_uncertainty": True,
+            "use_direction": False,
+            "use_online": False,
+        },
+        "counterfactual_internal": {
+            "use_scoring": True,
+            "use_layer": True,
+            "use_token": False,
+            "use_edge": False,
+            "use_margin": True,
+            "use_hidden": True,
+            "use_uncertainty": True,
+            "use_direction": True,
+            "use_online": False,
+        },
+        "online_generation": {
+            "use_scoring": False,
+            "use_layer": False,
+            "use_token": False,
+            "use_edge": False,
+            "use_margin": True,
+            "use_hidden": False,
+            "use_uncertainty": False,
+            "use_direction": False,
+            "use_online": True,
+        },
     }
     resolved = dict(presets.get(method, presets["full"]))
     aliases = {
@@ -361,8 +503,29 @@ def _resolve_training_feature_selection(payload: dict[str, Any]) -> dict[str, An
         "train_with_token": "use_token",
         "train_with_edge": "use_edge",
         "train_with_margin": "use_margin",
+        "train_with_hidden": "use_hidden",
+        "train_with_uncertainty": "use_uncertainty",
+        "train_with_direction": "use_direction",
+        "train_with_online": "use_online",
     }
-    passthrough_keys = {"layer_indices", "layer_feature_types", "include_layer_aggregates"}
+    passthrough_keys = {
+        "layer_indices",
+        "layer_feature_types",
+        "include_layer_aggregates",
+        "hidden_layer_indices",
+        "hidden_feature_types",
+        "direction_source_prefixes",
+        "direction_group_prefixes",
+        "direction_source_feature_names",
+        "direction_already_augmented",
+        "feature_names",
+        "exclude_feature_names",
+        "online_feature_groups",
+        "online_feature_names",
+        "online_exclude_feature_names",
+        "online_feature_prefixes",
+        "online_exclude_feature_prefixes",
+    }
     for key, value in selection.items():
         resolved_key = aliases.get(key, key)
         if resolved_key in passthrough_keys:
@@ -370,6 +533,60 @@ def _resolve_training_feature_selection(payload: dict[str, Any]) -> dict[str, An
         else:
             resolved[resolved_key] = bool(value)
     return resolved
+
+
+def _resolve_training_payload(payload: dict[str, Any], base_dir: Path) -> dict[str, Any]:
+    """Resolve optional training/evaluation feature-selection settings."""
+    inline_training = payload.get("training")
+    if inline_training is not None:
+        if not isinstance(inline_training, dict):
+            raise ValueError("Experiment config field 'training' must be an object")
+        return dict(inline_training)
+
+    training_config = payload.get("training_config")
+    if training_config is None:
+        return {}
+    path = _resolve_optional_config_path(training_config, base_dir=base_dir)
+    if path is None:
+        return {}
+    with path.open("r", encoding="utf-8") as handle:
+        training_payload = json.load(handle)
+    if not isinstance(training_payload, dict):
+        raise ValueError(f"Training config must be a JSON object: {path}")
+    return training_payload
+
+
+def _resolve_collection_payload(payload: dict[str, Any], base_dir: Path) -> dict[str, Any]:
+    """Resolve optional feature-collection settings from an inline object or JSON file."""
+    inline_collection = payload.get("collection")
+    if inline_collection is not None:
+        if not isinstance(inline_collection, dict):
+            raise ValueError("Experiment config field 'collection' must be an object")
+        return dict(inline_collection)
+
+    collection_config = payload.get("collection_config")
+    if collection_config is None:
+        return {}
+    path = _resolve_optional_config_path(collection_config, base_dir=base_dir)
+    if path is None:
+        return {}
+    with path.open("r", encoding="utf-8") as handle:
+        collection_payload = json.load(handle)
+    if not isinstance(collection_payload, dict):
+        raise ValueError(f"Collection config must be a JSON object: {path}")
+    return collection_payload
+
+
+def _resolve_optional_config_path(value: Any, base_dir: Path) -> Path | None:
+    """Resolve an optional config path relative to project root or the experiment file."""
+    if value is None:
+        return None
+    path = Path(str(value))
+    if path.is_absolute():
+        return path
+    project_relative = Path(path)
+    config_relative = base_dir / path
+    return project_relative if project_relative.exists() else config_relative
 
 
 def _resolve_detector_config_paths(detector_payload: dict[str, Any], model_payload: dict[str, Any]) -> list[tuple[str, Path]]:
@@ -419,14 +636,19 @@ def _resolve_model_payload(payload: dict[str, Any], base_dir: Path) -> dict[str,
         return _dict(payload, "model")
 
     selected_model = str(payload.get("selected_model", ""))
-    model_configs = payload.get("model_configs")
-    if not selected_model or not isinstance(model_configs, dict):
-        raise ValueError("Experiment config requires either 'model' or 'selected_model' with 'model_configs'")
-    if selected_model not in model_configs:
-        available = ", ".join(sorted(str(key) for key in model_configs))
-        raise ValueError(f"selected_model '{selected_model}' not found in model_configs. Available: {available}")
+    if not selected_model:
+        raise ValueError("Experiment config requires either 'model' or 'selected_model'")
 
-    model_config_path = Path(str(model_configs[selected_model]))
+    model_configs = payload.get("model_configs")
+    if isinstance(model_configs, dict):
+        if selected_model not in model_configs:
+            available = ", ".join(sorted(str(key) for key in model_configs))
+            raise ValueError(f"selected_model '{selected_model}' not found in model_configs. Available: {available}")
+        model_config_path = Path(str(model_configs[selected_model]))
+    else:
+        model_config_dir = Path(str(payload.get("model_config_dir", "configs/models")))
+        model_config_path = model_config_dir / f"{selected_model}.json"
+
     if not model_config_path.is_absolute():
         project_relative = Path(model_config_path)
         config_relative = base_dir / model_config_path

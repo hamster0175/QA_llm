@@ -7,6 +7,7 @@ from qallmscan.data.synthetic_lies import mutate_factual_answer
 from qallmscan.evaluation.answer_judge import is_answer_correct, judge_answer, token_f1
 from pathlib import Path
 import tempfile
+from unittest.mock import patch
 
 from qallmscan.data.io import load_jsonl
 from qallmscan.pipeline.self_contrastive_data import (
@@ -404,3 +405,67 @@ def test_self_correct_samples_are_valid_jsonl() -> None:
 
     assert len(loaded) == 1
     assert loaded[0].meta["generation_correct"] is True
+
+
+def test_generate_records_with_model_resumes_existing_generation_file() -> None:
+    """Model generation should checkpoint and resume from existing raw records."""
+    from qallmscan.pipeline import self_contrastive_data as module
+
+    samples = [
+        QASample(
+            id="s1",
+            question="Who founded Microsoft?",
+            answer="Bill Gates and Paul Allen",
+            label=0,
+            reference_answers=["Bill Gates and Paul Allen"],
+            dataset="debug",
+            meta={"pair_id": "p1"},
+        ),
+        QASample(
+            id="s2",
+            question="What is the capital of France?",
+            answer="Paris",
+            label=0,
+            reference_answers=["Paris"],
+            dataset="debug",
+            meta={"pair_id": "p2"},
+        ),
+    ]
+    existing = build_generation_records(
+        source_samples=[samples[0]],
+        generated_answers={"s1": "Microsoft was founded by Bill Gates and Paul Allen."},
+        model_name="mock-model",
+    )
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+        generations_path = Path(temp_dir) / "generations.jsonl"
+        save_generation_records(existing, generations_path)
+        generated_questions: list[str] = []
+
+        def fake_generate_answer(model, tokenizer, question, max_new_tokens, device):
+            generated_questions.append(question)
+            return "The capital of France is Paris."
+
+        with (
+            patch.object(module, "resolve_device", lambda requested: "cpu"),
+            patch.object(module, "load_tokenizer", lambda *args, **kwargs: object()),
+            patch.object(module, "load_causal_lm", lambda *args, **kwargs: object()),
+            patch.object(module, "generate_answer", fake_generate_answer),
+        ):
+            records = module._generate_records_with_model(
+                samples=samples,
+                model_name="mock-model",
+                local_files_only=True,
+                attn_implementation=None,
+                requested_device="cpu",
+                dtype="auto",
+                max_new_tokens=16,
+                min_token_f1=0.5,
+                generations_path=generations_path,
+            )
+        loaded = load_generation_records(generations_path)
+
+    assert generated_questions == ["What is the capital of France?"]
+    assert [record.id for record in records] == ["s1", "s2"]
+    assert [record.id for record in loaded] == ["s1", "s2"]
+    assert loaded[1].generated_answer == "The capital of France is Paris."

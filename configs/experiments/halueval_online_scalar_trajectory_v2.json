@@ -1,0 +1,40 @@
+{
+  "experiment_name": "halueval_online_scalar_trajectory_v2",
+  "research_goal": "online_hallucination_early_warning",
+  "model_config": "configs/llama2_7b.yaml",
+  "detector_config": "configs/detector_horizon_logreg.yaml",
+  "method": "online_scalar_trajectory_v2",
+  "dataset": {
+    "name": "halueval_qa_online",
+    "input_train_path": "data/halueval_qa/train.jsonl",
+    "input_test_path": "data/halueval_qa/test.jsonl",
+    "online_train_questions": "data/halueval_qa_online/train_questions.jsonl",
+    "online_test_questions": "data/halueval_qa_online/test_questions.jsonl",
+    "protocol": "closed_book_question_only"
+  },
+  "generation": {
+    "num_generations": 1,
+    "max_new_tokens": 64,
+    "capture_every": 1,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "sampling_seed": 42,
+    "label_source": "input_then_deepseek_relabel",
+    "batch_size": 4
+  },
+  "postprocess": {
+    "api_judge": "deepseek-chat",
+    "trajectory_recent_window": 3,
+    "bootstrap_resample_group": "answer",
+    "feature_selection": "configs/feature_training/online_scalar_trajectory_v2.json"
+  },
+  "outputs": {
+    "feature_dir": "outputs/features/llama-2-7b-hf/halueval_qa_online",
+    "generation_dir": "outputs/generations/halueval_qa_online",
+    "checkpoint_dir": "outputs/checkpoints/llama-2-7b-hf/halueval_qa_online",
+    "result_dir": "outputs/results/llama-2-7b-hf/halueval_qa_online",
+    "selected_feature_dir": "outputs/features/llama-2-7b-hf/halueval_qa_online/selected/online_scalar_trajectory_v2"
+  },
+  "run_script": "scripts/run_halueval_online_scalar_trajectory_v2.sh"
+}

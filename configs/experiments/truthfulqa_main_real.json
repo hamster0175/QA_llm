@@ -1,0 +1,41 @@
+{
+  "experiment_name": "truthfulqa_self_contrastive_llama2_7b",
+  "selected_model": "llama2_7b",
+  "model_config_dir": "configs/models",
+  "collection_config": "configs/feature_collection/collect_all.json",
+  "detector": {
+    "configs": {
+      "mlp": "configs/detector.yaml",
+      "logistic_regression": "configs/detector_logreg.yaml"
+    }
+  },
+  "method": "real_all_layer_selected_no_include",
+  "dataset": {
+    "name": "truthfulqa_deepseek_labeled",
+    "subtype": "natural_generation_api_labeled",
+    "raw_path": "data/truthfulqa_generations_deepseek_judged",
+    "processed_dir": "data/truthfulqa_deepseek_labeled",
+    "test_size": 0.2,
+    "split_seed": 42,
+    "overwrite_splits": false
+  },
+  "stages": {
+    "preprocess": false,
+    "extract_features": true,
+    "update_layer_features": false,
+    "train": true,
+    "test": true
+  },
+  "outputs": {
+    "feature_root": "outputs/features",
+    "checkpoint_root": "outputs/checkpoints",
+    "result_root": "outputs/results"
+  },
+  "runtime": {
+    "device": "cuda",
+    "dtype": "float16",
+    "resume_features": true,
+    "overwrite_features": false
+  },
+  "training_config": "configs/feature_training/layer_margin_selected_layers.json"
+}

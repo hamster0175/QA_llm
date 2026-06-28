@@ -1,0 +1,67 @@
+{
+  "overall": {
+    "auroc": 0.560262965668371,
+    "auprc": 0.5225299979979909,
+    "f1": 0.46153846153846156,
+    "accuracy": 0.527027027027027,
+    "precision": 0.5357142857142857,
+    "recall": 0.40540540540540543,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.560262965668371,
+    "auprc": 0.5225299979979909,
+    "f1": 0.6851851851851851,
+    "accuracy": 0.5405405405405406,
+    "precision": 0.5211267605633803,
+    "recall": 1.0,
+    "threshold": 0.22
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.560262965668371,
+    "auprc": 0.5225299979979909,
+    "f1": 0.5753424657534246,
+    "accuracy": 0.581081081081081,
+    "precision": 0.5833333333333334,
+    "recall": 0.5675675675675675,
+    "threshold": 0.48
+  },
+  "pair_level": {
+    "pair_accuracy": 0.0,
+    "num_pairs": 0.0,
+    "num_ties": 0.0,
+    "mean_score_margin": 0.0
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.560262965668371,
+    "by_feature": {
+      "direction.global_projection": 0.07596785975164344,
+      "layer.ce_nll.layer_11": 0.0043827611395177435,
+      "direction.layer_cosine": 0.0036523009495981196,
+      "layer.ce_nll.layer_8": -1.1102230246251565e-16,
+      "layer.ce_nll.layer_14": -1.1102230246251565e-16,
+      "layer.ce_nll.layer_10": -0.0007304601899197349,
+      "layer.ce_nll.layer_12": -0.0007304601899197349,
+      "layer.ce_nll.layer_15": -0.0007304601899197349,
+      "layer.ce_nll.layer_13": -0.000730460189919846,
+      "layer.ce_nll.layer_9": -0.002191380569759094,
+      "direction.global_cosine": -0.008765522279035931,
+      "direction.layer_projection": -0.029218407596786067
+    },
+    "by_group": {
+      "layer": -0.002191380569759094,
+      "direction": -0.023374726077428853
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_deepseek_labeled": {
+      "auroc": 0.560262965668371,
+      "auprc": 0.5225299979979909,
+      "f1": 0.46153846153846156,
+      "accuracy": 0.527027027027027,
+      "precision": 0.5357142857142857,
+      "recall": 0.40540540540540543,
+      "threshold": 0.5
+    }
+  }
+}

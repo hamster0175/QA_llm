@@ -177,13 +177,22 @@ def _compute_auroc(y_true: np.ndarray, y_score: np.ndarray) -> float:
     if positives == 0 or negatives == 0:
         return 0.0
 
-    order = np.argsort(-y_score, kind="mergesort")
-    y_sorted = y_true[order]
-    tps = np.cumsum(y_sorted == 1)
-    fps = np.cumsum(y_sorted == 0)
-    tpr = np.concatenate(([0.0], tps / positives))
-    fpr = np.concatenate(([0.0], fps / negatives))
-    return _integrate_trapezoid(tpr, fpr)
+    # AUROC is a Mann-Whitney statistic. Average ranks make ties order-invariant,
+    # which matters for coarse baselines such as length-only scores.
+    order = np.argsort(y_score, kind="mergesort")
+    ranks = np.empty_like(y_score, dtype=np.float64)
+    start = 0
+    while start < y_score.size:
+        end = start + 1
+        while end < y_score.size and y_score[order[end]] == y_score[order[start]]:
+            end += 1
+        average_rank = (start + 1 + end) / 2.0
+        ranks[order[start:end]] = average_rank
+        start = end
+
+    positive_rank_sum = float(ranks[y_true == 1].sum())
+    auc = (positive_rank_sum - positives * (positives + 1) / 2.0) / (positives * negatives)
+    return float(auc)
 
 
 def _compute_auprc(y_true: np.ndarray, y_score: np.ndarray) -> float:
@@ -193,13 +202,25 @@ def _compute_auprc(y_true: np.ndarray, y_score: np.ndarray) -> float:
         return 0.0
 
     order = np.argsort(-y_score, kind="mergesort")
+    sorted_scores = y_score[order]
     y_sorted = y_true[order]
-    tps = np.cumsum(y_sorted == 1)
-    fps = np.cumsum(y_sorted == 0)
-    precision = tps / np.maximum(tps + fps, 1)
-    recall = tps / positives
-    precision = np.concatenate(([1.0], precision))
-    recall = np.concatenate(([0.0], recall))
+    precision_values = [1.0]
+    recall_values = [0.0]
+    tp = 0
+    fp = 0
+    start = 0
+    while start < y_sorted.size:
+        end = start + 1
+        while end < y_sorted.size and sorted_scores[end] == sorted_scores[start]:
+            end += 1
+        labels_at_score = y_sorted[start:end]
+        tp += int((labels_at_score == 1).sum())
+        fp += int((labels_at_score == 0).sum())
+        precision_values.append(tp / max(tp + fp, 1))
+        recall_values.append(tp / positives)
+        start = end
+    precision = np.asarray(precision_values, dtype=np.float64)
+    recall = np.asarray(recall_values, dtype=np.float64)
     return _integrate_trapezoid(precision, recall)
 
 

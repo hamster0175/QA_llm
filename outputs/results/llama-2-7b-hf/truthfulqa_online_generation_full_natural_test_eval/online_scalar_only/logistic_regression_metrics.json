@@ -1,0 +1,72 @@
+{
+  "overall": {
+    "auroc": 0.6802755002779322,
+    "auprc": 0.8934947338139873,
+    "f1": 0.8801369863013698,
+    "accuracy": 0.7859327217125383,
+    "precision": 0.7859327217125383,
+    "recall": 1.0,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.6802755002779322,
+    "auprc": 0.8934947338139873,
+    "f1": 0.87912558936991,
+    "accuracy": 0.7844036697247706,
+    "precision": 0.785823754789272,
+    "recall": 0.997568093385214,
+    "threshold": 0.54
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.6802755002779322,
+    "auprc": 0.8934947338139873,
+    "f1": 0.5147265077138851,
+    "accuracy": 0.4709480122324159,
+    "precision": 0.9221105527638191,
+    "recall": 0.35700389105058367,
+    "threshold": 0.81
+  },
+  "pair_level": {
+    "pair_accuracy": 0.0,
+    "num_pairs": 0.0,
+    "num_ties": 0.0,
+    "mean_score_margin": 0.0
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.6802755002779322,
+    "by_feature": {
+      "online.max_token_entropy": 0.05710811561978879,
+      "online.mean_token_entropy": 0.04647373540856026,
+      "online.generated_token_count": 0.029301000555864265,
+      "online.max_token_nll": 0.012098735408560213,
+      "online.step_index": 0.009145705947748772,
+      "online.last_top1_prob": 0.008709699833240547,
+      "online.last_token_prob": 0.0029921136742634413,
+      "online.last_token_entropy": 0.0017544469149526343,
+      "online.generated_eos": 0.0010274805447469948,
+      "online.min_top1_top2_margin": 0.000873749305169591,
+      "online.mean_token_nll": 0.00012593802112281782,
+      "online.max_new_tokens": 0.0,
+      "online.min_token_prob": -9.901334074491341e-05,
+      "online.prefix_fraction": -0.00023624235686503514,
+      "online.last_token_logprob": -0.000275326570316925,
+      "online.last_token_nll": -0.00042645219566428416,
+      "online.mean_top1_top2_margin": -0.0011777376320177835,
+      "online.last_top1_top2_margin": -0.0019463938299054684
+    },
+    "by_group": {
+      "online": 0.173072714007782
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_online_generation_full_natural_test": {
+      "auroc": 0.6802755002779322,
+      "auprc": 0.8934947338139873,
+      "f1": 0.8801369863013698,
+      "accuracy": 0.7859327217125383,
+      "precision": 0.7859327217125383,
+      "recall": 1.0,
+      "threshold": 0.5
+    }
+  }
+}

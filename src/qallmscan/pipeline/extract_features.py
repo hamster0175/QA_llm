@@ -13,6 +13,8 @@ import numpy as np
 from qallmscan.config import load_config
 from qallmscan.data.io import load_jsonl
 from qallmscan.features.assembler import assemble_features
+from qallmscan.features.hidden_state_features import compute_hidden_state_features
+from qallmscan.features.logit_uncertainty import compute_logit_uncertainty_features
 from qallmscan.models.hf_loader import load_causal_lm, load_tokenizer
 from qallmscan.scans.edge_sensitivity import compute_generation_edge_sensitivity
 from qallmscan.scans.common import prepare_scan_inputs, resolve_answer_mask_mode
@@ -113,15 +115,21 @@ def run_feature_extraction(
             continue
 
         LOGGER.info("Extracting features for sample %s", sample.id)
-        scoring_result = None
-        if feature_options["include_scoring"]:
-            scoring_result = _compute_scoring_result(
+        internal_results: dict[str, Any] = {}
+        if feature_options["include_scoring"] or feature_options.get("include_uncertainty", False) or feature_options.get("include_hidden", False):
+            internal_results = _compute_internal_results(
                 model=model,
                 tokenizer=tokenizer,
                 sample=sample,
                 max_length=config.max_length,
                 config=config,
+                include_scoring=feature_options["include_scoring"],
+                include_uncertainty=feature_options.get("include_uncertainty", False),
+                include_hidden=feature_options.get("include_hidden", False),
             )
+        scoring_result = internal_results.get("scoring")
+        uncertainty_result = internal_results.get("uncertainty")
+        hidden_result = internal_results.get("hidden")
         layer_result = None
         if feature_options["include_layer"]:
             layer_result = compute_layer_causal_effects(model=model, tokenizer=tokenizer, sample=sample, config=config)
@@ -138,6 +146,8 @@ def run_feature_extraction(
             edge_result=edge_result,
             scoring_result=scoring_result,
             feature_options=feature_options,
+            hidden_result=hidden_result,
+            uncertainty_result=uncertainty_result,
         )
         if feature_names_reference is None:
             feature_names_reference = feature_names
@@ -155,6 +165,8 @@ def run_feature_extraction(
                 "feature_names": feature_names,
                 "diagnostics": {
                     "scoring": _serialize_result(scoring_result),
+                    "uncertainty": _serialize_result(uncertainty_result),
+                    "hidden": _serialize_result(hidden_result),
                     "layer": _serialize_result(layer_result),
                     "token": _serialize_result(token_result),
                     "edge": _serialize_result(edge_result) if edge_result is not None else None,
@@ -210,6 +222,15 @@ def resolve_scan_feature_options(detector_config: dict[str, Any]) -> dict[str, b
             "include_edge": False,
             "include_margin": True,
         },
+        "internal": {
+            "include_scoring": True,
+            "include_layer": True,
+            "include_token": False,
+            "include_edge": False,
+            "include_margin": True,
+            "include_hidden": True,
+            "include_uncertainty": True,
+        },
     }
     if feature_set not in presets:
         raise ValueError(f"Unsupported detector_config.feature_set: {feature_set}")
@@ -217,8 +238,9 @@ def resolve_scan_feature_options(detector_config: dict[str, Any]) -> dict[str, b
     overrides = detector_config.get("feature_groups", {})
     if overrides is not None and not isinstance(overrides, dict):
         raise ValueError("detector_config.feature_groups must be a mapping when provided")
+    allowed_override_keys = set(resolved) | {"include_hidden", "include_uncertainty"}
     for key, value in dict(overrides).items():
-        if key not in resolved:
+        if key not in allowed_override_keys:
             raise ValueError(f"Unsupported feature group option: {key}")
         resolved[key] = bool(value)
     return resolved
@@ -248,6 +270,92 @@ def _slugify(value: str) -> str:
     slug = re.sub(r"-+", "-", slug).strip("-._")
     return slug or "unknown"
 
+
+
+def _compute_internal_results(
+    model: Any,
+    tokenizer: Any,
+    sample: Any,
+    max_length: int,
+    config: Any,
+    include_scoring: bool,
+    include_uncertainty: bool,
+    include_hidden: bool,
+) -> dict[str, dict[str, Any]]:
+    """Compute scoring, uncertainty, and hidden-state features with one forward pass."""
+    prepared = _prepare_internal_inputs(
+        tokenizer=tokenizer,
+        question=sample.question,
+        answer=sample.answer,
+        max_length=max_length,
+        answer_mask_mode=resolve_answer_mask_mode_from_detector(config),
+    )
+    outputs = teacher_forced_forward(
+        model=model,
+        batch=prepared["batch"],
+        output_hidden_states=include_hidden,
+    )
+    logits = outputs.logits
+    results: dict[str, dict[str, Any]] = {}
+    if include_scoring:
+        answer_nll = compute_answer_nll(
+            logits=logits,
+            input_ids=prepared["batch"]["input_ids"],
+            answer_token_mask=prepared["answer_target_mask"],
+        )
+        answer_entropy = compute_answer_entropy(logits=logits, answer_token_mask=prepared["answer_target_mask"])
+        answer_margin = compute_answer_margin(
+            logits=logits,
+            input_ids=prepared["batch"]["input_ids"],
+            answer_token_mask=prepared["answer_target_mask"],
+        )
+        token_logprobs = compute_token_logprobs(logits=logits, input_ids=prepared["batch"]["input_ids"])
+        answer_logprob_mean = float(token_logprobs[prepared["answer_target_mask"]].mean())
+        results["scoring"] = {
+            "answer_nll": float(answer_nll),
+            "answer_entropy": float(answer_entropy),
+            "answer_margin": float(answer_margin),
+            "answer_logprob_mean": answer_logprob_mean,
+        }
+    if include_uncertainty:
+        results["uncertainty"] = compute_logit_uncertainty_features(
+            logits=logits,
+            input_ids=prepared["batch"]["input_ids"],
+            answer_token_mask=prepared["answer_target_mask"],
+        )
+    if include_hidden:
+        results["hidden"] = compute_hidden_state_features(
+            hidden_states=getattr(outputs, "hidden_states", None),
+            answer_token_mask=prepared["answer_target_mask"],
+            question_token_positions=prepared["question_token_positions"],
+            selected_layers=config.selected_layers,
+        )
+    return results
+
+
+def _prepare_internal_inputs(
+    tokenizer: Any,
+    question: str,
+    answer: str,
+    max_length: int,
+    answer_mask_mode: str,
+) -> dict[str, Any]:
+    """Prepare shared teacher-forced inputs and masks for internal feature extraction."""
+    prepared = prepare_scan_inputs(
+        tokenizer=tokenizer,
+        question=question,
+        answer=answer,
+        max_length=max_length,
+        answer_mask_mode=answer_mask_mode,
+    )
+    return {
+        "batch": {
+            "input_ids": prepared["input_ids"][None, :],
+            "attention_mask": prepared["attention_mask"][None, :],
+        },
+        "answer_target_mask": prepared["answer_target_mask"][None, :],
+        "question_token_positions": list(prepared["question_token_positions"]),
+    }
 
 def _compute_scoring_result(
     model: Any,

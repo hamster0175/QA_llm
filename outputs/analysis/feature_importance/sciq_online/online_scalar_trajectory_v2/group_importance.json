@@ -1,0 +1,56 @@
+[
+  {
+    "group": "early_aggregates",
+    "num_features": 18,
+    "sum_abs_coefficient": 1.5054472613846883,
+    "mean_abs_coefficient": 0.08363595896581602,
+    "max_abs_coefficient": 0.15892979502677917,
+    "signed_sum_coefficient": 0.37238348240498453,
+    "share_abs_coefficient": 0.3935385578767908
+  },
+  {
+    "group": "current_uncertainty",
+    "num_features": 13,
+    "sum_abs_coefficient": 0.9834533613175154,
+    "mean_abs_coefficient": 0.07565025856288579,
+    "max_abs_coefficient": 0.1558363437652588,
+    "signed_sum_coefficient": 0.4059967119246721,
+    "share_abs_coefficient": 0.257084274872569
+  },
+  {
+    "group": "margin_confidence_trajectory",
+    "num_features": 6,
+    "sum_abs_coefficient": 0.40270191617310047,
+    "mean_abs_coefficient": 0.06711698602885008,
+    "max_abs_coefficient": 0.16779738664627075,
+    "signed_sum_coefficient": -0.27004541642963886,
+    "share_abs_coefficient": 0.10527019804015975
+  },
+  {
+    "group": "entropy_trajectory",
+    "num_features": 5,
+    "sum_abs_coefficient": 0.36059384793043137,
+    "mean_abs_coefficient": 0.07211876958608628,
+    "max_abs_coefficient": 0.15688471496105194,
+    "signed_sum_coefficient": -0.36059384793043137,
+    "share_abs_coefficient": 0.09426273940892507
+  },
+  {
+    "group": "nll_trajectory",
+    "num_features": 6,
+    "sum_abs_coefficient": 0.3187077296897769,
+    "mean_abs_coefficient": 0.05311795494829615,
+    "max_abs_coefficient": 0.12619683146476746,
+    "signed_sum_coefficient": 0.005794228054583073,
+    "share_abs_coefficient": 0.0833133006671638
+  },
+  {
+    "group": "length_progress",
+    "num_features": 5,
+    "sum_abs_coefficient": 0.25450823828577995,
+    "mean_abs_coefficient": 0.05090164765715599,
+    "max_abs_coefficient": 0.0746573880314827,
+    "signed_sum_coefficient": 0.19014864042401314,
+    "share_abs_coefficient": 0.06653092913439151
+  }
+]

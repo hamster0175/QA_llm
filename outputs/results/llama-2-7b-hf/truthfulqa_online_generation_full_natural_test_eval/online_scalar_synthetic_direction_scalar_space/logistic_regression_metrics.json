@@ -1,0 +1,91 @@
+{
+  "overall": {
+    "auroc": 0.6886369163424124,
+    "auprc": 0.8961110695272911,
+    "f1": 0.8789372187700878,
+    "accuracy": 0.7840214067278287,
+    "precision": 0.7855227882037533,
+    "recall": 0.997568093385214,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.6886369163424124,
+    "auprc": 0.8961110695272911,
+    "f1": 0.8774720550300945,
+    "accuracy": 0.7821100917431193,
+    "precision": 0.7862095531587057,
+    "recall": 0.992704280155642,
+    "threshold": 0.5700000000000001
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.6886369163424124,
+    "auprc": 0.8961110695272911,
+    "f1": 0.6941071957358602,
+    "accuracy": 0.6051223241590215,
+    "precision": 0.8872066616199848,
+    "recall": 0.5700389105058365,
+    "threshold": 0.78
+  },
+  "pair_level": {
+    "pair_accuracy": 0.0,
+    "num_pairs": 0.0,
+    "num_ties": 0.0,
+    "mean_score_margin": 0.0
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.6886369163424124,
+    "by_feature": {
+      "online.max_token_entropy": 0.044536026959421826,
+      "direction.synthetic_scalar_gold_prob_projection": 0.02069899944413567,
+      "online.mean_token_entropy": 0.018209769316286817,
+      "direction.synthetic_scalar_gold_prob_cosine": 0.017256983046136765,
+      "online.generated_token_count": 0.016897408282378956,
+      "direction.synthetic_scalar_top1_prob_projection": 0.01621126320177879,
+      "online.max_token_nll": 0.010664779043913275,
+      "online.last_top1_prob": 0.003871942745969914,
+      "direction.synthetic_scalar_top1_prob_cosine": 0.002667280433574226,
+      "direction.synthetic_scalar_entropy_max_projection": 0.002183504724847074,
+      "direction.synthetic_scalar_nll_max_projection": 0.0019142579210672528,
+      "online.last_token_prob": 0.0015989785992218675,
+      "direction.synthetic_scalar_margin_min_cosine": 0.0015494719288492442,
+      "online.generated_eos": 0.0011421275708727308,
+      "direction.synthetic_global_projection": 0.0010926209005003296,
+      "online.last_token_entropy": 0.0006635630906058898,
+      "online.step_index": 0.00029182879377431803,
+      "online.prefix_fraction": 0.00024927042801548005,
+      "direction.synthetic_global_cosine": 0.00022581989994441276,
+      "online.min_top1_top2_margin": 0.0002006322957198714,
+      "direction.synthetic_scalar_margin_mean_projection": 0.00019628960533624173,
+      "online.last_token_logprob": 0.0001632851584213446,
+      "direction.synthetic_scalar_entropy_mean_cosine": 0.00011725264035566951,
+      "online.min_token_prob": 7.122012229010544e-05,
+      "online.max_new_tokens": 0.0,
+      "direction.synthetic_scalar_entropy_max_cosine": 0.0,
+      "direction.synthetic_scalar_margin_mean_cosine": 0.0,
+      "direction.synthetic_scalar_nll_max_cosine": 0.0,
+      "direction.synthetic_scalar_nll_mean_cosine": 0.0,
+      "online.last_token_nll": -0.00017370761534185597,
+      "direction.synthetic_scalar_margin_min_projection": -0.0004533768760422996,
+      "online.mean_top1_top2_margin": -0.0011534185658700347,
+      "online.last_top1_top2_margin": -0.002144420511395184,
+      "direction.synthetic_scalar_entropy_mean_projection": -0.0026924680377987675,
+      "direction.synthetic_scalar_nll_mean_projection": -0.002845330739299712,
+      "online.mean_token_nll": -0.003896261812117885
+    },
+    "by_group": {
+      "online": 0.16986693996664814,
+      "direction": 0.046448547804335716
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_online_generation_full_natural_test": {
+      "auroc": 0.6886369163424124,
+      "auprc": 0.8961110695272911,
+      "f1": 0.8789372187700878,
+      "accuracy": 0.7840214067278287,
+      "precision": 0.7855227882037533,
+      "recall": 0.997568093385214,
+      "threshold": 0.5
+    }
+  }
+}

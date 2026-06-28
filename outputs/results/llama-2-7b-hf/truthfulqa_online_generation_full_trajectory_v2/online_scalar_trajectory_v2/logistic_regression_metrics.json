@@ -1,0 +1,107 @@
+{
+  "overall": {
+    "auroc": 0.7060512571639861,
+    "auprc": 0.7607417594438195,
+    "f1": 0.6760404949381328,
+    "accuracy": 0.5106202209005948,
+    "precision": 0.5106202209005948,
+    "recall": 1.0,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.7060512571639861,
+    "auprc": 0.7607417594438195,
+    "f1": 0.6760404949381328,
+    "accuracy": 0.5106202209005948,
+    "precision": 0.5106202209005948,
+    "recall": 1.0,
+    "threshold": 0.5
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.7060512571639861,
+    "auprc": 0.7607417594438195,
+    "f1": 0.6359175662414132,
+    "accuracy": 0.6847918436703483,
+    "precision": 0.7751196172248804,
+    "recall": 0.5391014975041597,
+    "threshold": 0.8
+  },
+  "pair_level": {
+    "pair_accuracy": 0.0,
+    "num_pairs": 0.0,
+    "num_ties": 0.0,
+    "mean_score_margin": 0.0
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.7060512571639861,
+    "by_feature": {
+      "online.max_token_entropy": 0.040560293030135086,
+      "online.traj.early50_entropy_max": 0.03494754113514531,
+      "online.traj.early50_entropy_mean": 0.027670895729340117,
+      "online.traj.early25_entropy_mean": 0.026292983915696233,
+      "online.mean_token_entropy": 0.021702833240894837,
+      "online.generated_token_count": 0.017187788870401288,
+      "online.traj.entropy_spike_count": 0.015015483453503564,
+      "online.traj.early75_entropy_max": 0.01381955999260498,
+      "online.traj.early25_nll_max": 0.007741726751710365,
+      "online.max_token_nll": 0.006155828249214457,
+      "online.traj.recent3_nll_max": 0.004829913107783579,
+      "online.last_top1_prob": 0.004777916435570573,
+      "online.traj.early50_nll_mean": 0.0031457986688853135,
+      "online.traj.recent3_entropy_mean": 0.0029840312442227512,
+      "online.generated_eos": 0.0024987289702349536,
+      "online.traj.recent3_margin_std": 0.002209858569051759,
+      "online.traj.early25_margin_min": 0.002117420040673057,
+      "online.traj.recent3_entropy_std": 0.0018718801996673307,
+      "online.traj.early50_nll_max": 0.0016812257348864934,
+      "online.last_token_prob": 0.001464572933999042,
+      "online.traj.recent3_nll_mean": 0.0008406128674433022,
+      "online.traj.nll_spike_count": 0.0008290580513958812,
+      "online.traj.early75_nll_max": 0.0008290580513958812,
+      "online.traj.early75_entropy_mean": 0.0008175032353485712,
+      "online.traj.margin_slope": 0.0005690746903310728,
+      "online.traj.early50_margin_min": 0.00044774912183409565,
+      "online.traj.recent3_margin_max": 0.0004044185616566276,
+      "online.traj.early50_margin_mean": 0.00039286374560920656,
+      "online.traj.margin_collapse": 0.00037842022555012456,
+      "online.traj.early75_margin_mean": 0.0002484285450177204,
+      "online.traj.nll_slope": 0.0002022092808283693,
+      "online.min_top1_top2_margin": 0.00013865779256816424,
+      "online.traj.recent3_entropy_max": 0.0001242142725088602,
+      "online.traj.early75_nll_mean": 0.00010688204843789517,
+      "online.traj.recent3_nll_std": 9.532723239058516e-05,
+      "online.step_index": 3.7553152154035097e-05,
+      "online.traj.early25_entropy_max": 3.4664448142263105e-05,
+      "online.traj.early25_margin_mean": 8.66611203553802e-06,
+      "online.max_new_tokens": 0.0,
+      "online.last_token_entropy": -2.8887040116609697e-06,
+      "online.prefix_fraction": -4.0441856165585044e-05,
+      "online.last_token_nll": -0.00012132556849675513,
+      "online.min_token_prob": -0.00017909964873352724,
+      "online.last_token_logprob": -0.00019932057681626425,
+      "online.traj.top1_prob_drop": -0.0005315215381769267,
+      "online.traj.entropy_slope": -0.0006326261785910559,
+      "online.mean_top1_top2_margin": -0.0006615132187093309,
+      "online.traj.cumulative_mean_nll": -0.0008348354594194252,
+      "online.traj.recent3_margin_mean": -0.0009446062118689813,
+      "online.traj.early75_margin_min": -0.0009648271399518293,
+      "online.last_top1_top2_margin": -0.0010226012201884904,
+      "online.traj.early25_nll_mean": -0.0017823303753002895,
+      "online.mean_token_nll": -0.002822263819559745
+    },
+    "by_group": {
+      "online": 0.21778806156406005
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_online_generation_full": {
+      "auroc": 0.7060512571639861,
+      "auprc": 0.7607417594438195,
+      "f1": 0.6760404949381328,
+      "accuracy": 0.5106202209005948,
+      "precision": 0.5106202209005948,
+      "recall": 1.0,
+      "threshold": 0.5
+    }
+  }
+}

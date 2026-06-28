@@ -1,0 +1,19 @@
+{
+  "description": "Collect all forward-pass QA-LLMScan signals into the all/ feature cache. Edge sensitivity is disabled by default because it requires attention-gradient backward passes and exceeds 24GB GPUs for Llama2-7B.",
+  "extraction": {
+    "feature_set": "full",
+    "aggregation": "topk_mean",
+    "threshold": 0.6,
+    "top_k": 5,
+    "normalize_scores": true,
+    "answer_mask_mode": "factual",
+    "enable_edge_sensitivity": false,
+    "feature_groups": {
+      "include_scoring": true,
+      "include_layer": true,
+      "include_token": true,
+      "include_edge": false,
+      "include_margin": true
+    }
+  }
+}

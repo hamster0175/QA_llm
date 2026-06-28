@@ -12,6 +12,27 @@ _SCORING_FEATURE_KEYS = [
     "answer_margin",
     "answer_logprob_mean",
 ]
+_UNCERTAINTY_FEATURE_KEYS = [
+    "answer_token_count",
+    "nll_std",
+    "nll_max",
+    "entropy_std",
+    "entropy_max",
+    "gold_prob_mean",
+    "gold_prob_min",
+    "top1_prob_mean",
+    "top1_prob_min",
+    "top1_top2_margin_mean",
+    "top1_top2_margin_min",
+]
+_HIDDEN_VECTOR_KEYS = [
+    "answer_last_norm",
+    "answer_mean_norm",
+    "question_mean_norm",
+    "answer_question_cosine",
+    "answer_token_std",
+    "answer_mean_drift",
+]
 _LAYER_AGGREGATE_KEYS = [
     "ce_nll_mean",
     "ce_nll_max",
@@ -43,6 +64,8 @@ def assemble_features(
     edge_result: dict[str, Any] | None,
     scoring_result: dict[str, Any] | None,
     feature_options: dict[str, bool] | None = None,
+    hidden_result: dict[str, Any] | None = None,
+    uncertainty_result: dict[str, Any] | None = None,
 ) -> tuple[np.ndarray, list[str]]:
     """Assemble a stable 1D feature vector and aligned feature names."""
     feature_values: list[float] = []
@@ -59,6 +82,24 @@ def assemble_features(
             payload=scoring_result,
             prefix="scoring",
             keys=scoring_keys,
+        )
+    if options["include_uncertainty"]:
+        if uncertainty_result is None:
+            raise ValueError("Uncertainty features are enabled but uncertainty_result is missing")
+        _append_prefixed_scalars(
+            target_values=feature_values,
+            target_names=feature_names,
+            payload=uncertainty_result,
+            prefix="uncertainty",
+            keys=_UNCERTAINTY_FEATURE_KEYS,
+        )
+    if options["include_hidden"]:
+        if hidden_result is None:
+            raise ValueError("Hidden-state features are enabled but hidden_result is missing")
+        _append_hidden_vectors(
+            target_values=feature_values,
+            target_names=feature_names,
+            hidden_result=hidden_result,
         )
     if options["include_layer"]:
         if layer_scan_result is None:
@@ -110,6 +151,8 @@ def resolve_feature_options(options: dict[str, bool] | None = None) -> dict[str,
         "include_token": True,
         "include_edge": True,
         "include_margin": True,
+        "include_hidden": False,
+        "include_uncertainty": False,
     }
     if options is None:
         return defaults
@@ -159,6 +202,22 @@ def _append_layer_vectors(
             target_values.append(float(value))
             target_names.append(f"layer.ce_margin.layer_{layer_idx}")
 
+
+
+def _append_hidden_vectors(
+    target_values: list[float],
+    target_names: list[str],
+    hidden_result: dict[str, Any],
+) -> None:
+    """Append per-layer hidden-state summary vectors."""
+    selected_layers = [int(layer) for layer in hidden_result["selected_layers"]]
+    for key in _HIDDEN_VECTOR_KEYS:
+        values = np.asarray(hidden_result[key], dtype=np.float64)
+        if values.ndim != 1 or values.shape[0] != len(selected_layers):
+            raise ValueError(f"Hidden feature vector {key!r} must match selected_layers length")
+        for layer_idx, value in zip(selected_layers, values):
+            target_values.append(float(value))
+            target_names.append(f"hidden.{key}.layer_{layer_idx}")
 
 def _append_edge_features(
     target_values: list[float],

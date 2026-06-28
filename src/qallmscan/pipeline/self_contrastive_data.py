@@ -190,8 +190,8 @@ def run_self_contrastive_generation(
             dtype=dtype,
             max_new_tokens=max_new_tokens,
             min_token_f1=min_token_f1,
+            generations_path=generations_path,
         )
-        save_generation_records(records, generations_path)
         LOGGER.info("Saved %d raw generation records to %s", len(records), generations_path)
 
     correct_samples = build_self_correct_samples(records, judge_source=judge_source)
@@ -440,8 +440,13 @@ def _generate_records_with_model(
     dtype: str,
     max_new_tokens: int,
     min_token_f1: float,
+    generations_path: Path | None = None,
 ) -> list[GenerationRecord]:
-    """Generate answers with a HF model and return auditable records."""
+    """Generate answers with a HF model and return auditable records.
+
+    When a generations path is provided, records are checkpointed after each
+    sample so long generation runs can resume without losing completed answers.
+    """
     device = resolve_device(requested_device)
     LOGGER.info("Loading tokenizer and model %s on %s", model_name, device)
     tokenizer = load_tokenizer(model_name, local_files_only=local_files_only)
@@ -453,8 +458,16 @@ def _generate_records_with_model(
         local_files_only=local_files_only,
     )
 
-    generated_answers: dict[str, str] = {}
+    records = load_generation_records(generations_path) if generations_path is not None and generations_path.exists() else []
+    processed_ids = {record.id for record in records}
+    sample_by_id = {sample.id: sample for sample in samples}
+    records = [record for record in records if record.id in sample_by_id]
+    processed_ids = {record.id for record in records}
+
     for sample in samples:
+        if sample.id in processed_ids:
+            LOGGER.info("Skipping already generated answer for %s", sample.id)
+            continue
         generated = generate_answer(
             model=model,
             tokenizer=tokenizer,
@@ -462,15 +475,20 @@ def _generate_records_with_model(
             max_new_tokens=max_new_tokens,
             device=device,
         )
-        generated_answers[sample.id] = generated
         LOGGER.info("Generated answer for %s: %s", sample.id, generated)
-    return build_generation_records(
-        source_samples=samples,
-        generated_answers=generated_answers,
-        model_name=model_name,
-        max_new_tokens=max_new_tokens,
-        min_token_f1=min_token_f1,
-    )
+        records.extend(
+            build_generation_records(
+                source_samples=[sample],
+                generated_answers={sample.id: generated},
+                model_name=model_name,
+                max_new_tokens=max_new_tokens,
+                min_token_f1=min_token_f1,
+            )
+        )
+        if generations_path is not None:
+            save_generation_records(records, generations_path)
+            LOGGER.info("Checkpointed %d raw generation records to %s", len(records), generations_path)
+    return records
 
 
 def _incorrect_generation_sample(record: GenerationRecord, judge_source: str) -> QASample:

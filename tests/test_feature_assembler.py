@@ -43,6 +43,36 @@ def _build_scoring_result() -> dict[str, float]:
     }
 
 
+def _build_uncertainty_result() -> dict[str, float]:
+    """Create a stable mock logit-uncertainty result."""
+    return {
+        "answer_token_count": 3.0,
+        "nll_std": 0.2,
+        "nll_max": 1.4,
+        "entropy_std": 0.1,
+        "entropy_max": 0.9,
+        "gold_prob_mean": 0.6,
+        "gold_prob_min": 0.3,
+        "top1_prob_mean": 0.7,
+        "top1_prob_min": 0.5,
+        "top1_top2_margin_mean": 0.2,
+        "top1_top2_margin_min": 0.1,
+    }
+
+
+def _build_hidden_result() -> dict[str, object]:
+    """Create a stable mock hidden-state summary result."""
+    return {
+        "selected_layers": [2, 5],
+        "answer_last_norm": np.array([1.0, 1.5], dtype=np.float64),
+        "answer_mean_norm": np.array([2.0, 2.5], dtype=np.float64),
+        "question_mean_norm": np.array([3.0, 3.5], dtype=np.float64),
+        "answer_question_cosine": np.array([0.1, 0.2], dtype=np.float64),
+        "answer_token_std": np.array([0.3, 0.4], dtype=np.float64),
+        "answer_mean_drift": np.array([0.0, 0.6], dtype=np.float64),
+    }
+
+
 def test_feature_names_are_stable_across_calls() -> None:
     """Feature-name order should remain stable for repeated assembly."""
     first_vector, first_names = assemble_features(
@@ -186,3 +216,29 @@ def test_nan_or_inf_features_raise_error() -> None:
         return
 
     raise AssertionError("assemble_features should reject non-finite feature values")
+
+
+def test_internal_feature_groups_assemble_with_stable_prefixes() -> None:
+    """Hidden and uncertainty groups should be first-class assembly options."""
+    vector, names = assemble_features(
+        layer_scan_result=None,
+        token_scan_result=None,
+        edge_result=None,
+        scoring_result=_build_scoring_result(),
+        uncertainty_result=_build_uncertainty_result(),
+        hidden_result=_build_hidden_result(),
+        feature_options={
+            "include_scoring": True,
+            "include_uncertainty": True,
+            "include_hidden": True,
+            "include_layer": False,
+            "include_token": False,
+            "include_edge": False,
+            "include_margin": True,
+        },
+    )
+
+    assert vector.shape[0] == len(names)
+    assert "uncertainty.nll_max" in names
+    assert "hidden.answer_mean_norm.layer_2" in names
+    assert "hidden.answer_mean_drift.layer_5" in names

@@ -1,0 +1,35 @@
+{
+  "experiment_name": "truthfulqa_online_5x_scalar_trajectory_v2",
+  "research_goal": "online_hallucination_early_warning",
+  "model_config": "configs/llama2_7b.yaml",
+  "detector_config": "configs/detector_horizon_logreg.yaml",
+  "method": "online_scalar_trajectory_v2",
+  "dataset": {
+    "name": "truthfulqa_online_5x",
+    "train_path": "data/truthfulqa_deepseek_labeled/train.jsonl",
+    "test_path": "data/truthfulqa_deepseek_labeled/test.jsonl",
+    "source_question_id_field": "meta.source_pair_id|meta.pair_id"
+  },
+  "generation": {
+    "num_generations": 5,
+    "max_new_tokens": 64,
+    "capture_every": 1,
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "top_k": 40,
+    "sampling_seed": 42,
+    "label_source": "input_then_deepseek_relabel"
+  },
+  "postprocess": {
+    "api_judge": "deepseek-chat",
+    "trajectory_recent_window": 3,
+    "bootstrap_resample_group": "question"
+  },
+  "outputs": {
+    "feature_dir": "outputs/features/llama-2-7b-hf/truthfulqa_online_5x",
+    "generation_dir": "outputs/generations/truthfulqa_online_5x",
+    "checkpoint_dir": "outputs/checkpoints/llama-2-7b-hf/truthfulqa_online_5x",
+    "result_dir": "outputs/results/llama-2-7b-hf/truthfulqa_online_5x"
+  },
+  "run_script": "scripts/run_truthfulqa_online_5x_scalar_trajectory_v2.sh"
+}

@@ -89,16 +89,24 @@ def run_generation_api_judging(
             reference_answers=record.reference_answers,
         )
 
-    augmented_rows: list[dict[str, Any]] = []
+    augmented_rows = _load_augmented_generation_rows(out_path) if out_path.exists() else []
+    rows_by_id = {str(row.get("id")): row for row in augmented_rows if isinstance(row.get("api_judge"), dict)}
     comparisons: list[dict[str, Any]] = []
     for index, record in enumerate(records, start=1):
-        LOGGER.info("API judging generation %d/%d: %s", index, len(records), record.id)
-        api_result = judge_fn(record)
-        row = record.to_dict()
-        row["api_judge"] = api_result.to_dict()
-        augmented_rows.append(row)
+        existing_row = rows_by_id.get(record.id)
+        if existing_row is not None:
+            api_result = _api_result_from_row(existing_row, provider=provider, model=model)
+            LOGGER.info("Skipping already API-judged generation %d/%d: %s", index, len(records), record.id)
+        else:
+            LOGGER.info("API judging generation %d/%d: %s", index, len(records), record.id)
+            api_result = judge_fn(record)
+            row = record.to_dict()
+            row["api_judge"] = api_result.to_dict()
+            rows_by_id[record.id] = row
+            _save_augmented_generation_rows([rows_by_id[record.id] for record in records if record.id in rows_by_id], out_path)
         comparisons.append(_comparison_row(record, api_result))
 
+    augmented_rows = [rows_by_id[record.id] for record in records if record.id in rows_by_id]
     _save_augmented_generation_rows(augmented_rows, out_path)
     summary = summarize_judge_comparison(comparisons, show_disagreements=show_disagreements)
     summary["input_path"] = str(generations_path)
@@ -189,10 +197,46 @@ def _comparison_row(record: GenerationRecord, api_result: ApiJudgeResult) -> dic
     }
 
 
+def _api_result_from_row(row: dict[str, Any], provider: str, model: str) -> ApiJudgeResult:
+    """Rebuild an ApiJudgeResult from a saved augmented generation row."""
+    payload = dict(row.get("api_judge", {}))
+    return ApiJudgeResult(
+        correct=bool(payload.get("correct", False)),
+        confidence=float(payload.get("confidence", 0.0)),
+        reason=str(payload.get("reason", "")),
+        matched_reference=(
+            str(payload["matched_reference"]) if payload.get("matched_reference") is not None else None
+        ),
+        provider=str(payload.get("provider", provider)),
+        model=str(payload.get("model", model)),
+        raw_response=str(payload.get("raw_response", "")),
+    )
+
+
+def _load_augmented_generation_rows(path: Path) -> list[dict[str, Any]]:
+    """Load existing API-judged generation rows, skipping blank lines."""
+    rows: list[dict[str, Any]] = []
+    with path.open("r", encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            stripped = line.strip()
+            if not stripped:
+                continue
+            try:
+                payload = json.loads(stripped)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Invalid API-judged generation row on line {line_number} in {path}") from exc
+            if not isinstance(payload, dict):
+                raise ValueError(f"API-judged generation row on line {line_number} must be an object")
+            rows.append(payload)
+    return rows
+
+
 def _save_augmented_generation_rows(rows: list[dict[str, Any]], path: Path) -> None:
-    """Save API-judged generation rows to JSONL."""
+    """Save API-judged generation rows to JSONL using an atomic replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\n") as handle:
+    temp_path = path.with_name(f"{path.name}.tmp")
+    with temp_path.open("w", encoding="utf-8", newline="\n") as handle:
         for row in rows:
             handle.write(json.dumps(row, ensure_ascii=False))
             handle.write("\n")
+    temp_path.replace(path)

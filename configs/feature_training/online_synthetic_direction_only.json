@@ -1,0 +1,14 @@
+{
+  "description": "Synthetic contrastive direction projections transferred to online generation features.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": false,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": true,
+    "use_online": false,
+    "direction_already_augmented": true
+  }
+}

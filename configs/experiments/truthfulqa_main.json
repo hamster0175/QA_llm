@@ -1,30 +1,20 @@
 {
-  "experiment_name": "truthfulqa_main",
-  "selected_model": "llama3_2_3b_all_layers",
-  "model_configs": {
-    "tiny_gpt2": "configs/models/tiny_gpt2.json",
-    "llama3_2_3b": "configs/models/llama3_2_3b.json",
-    "llama3_2_3b_all_layers": "configs/models/llama3_2_3b_all_layers.json"
-  },
+  "experiment_name": "truthfulqa_self_contrastive_llama2_7b",
+  "selected_model": "llama2_7b",
+  "model_config_dir": "configs/models",
+  "collection_config": "configs/feature_collection/collect_all.json",
   "detector": {
     "configs": {
       "mlp": "configs/detector.yaml",
       "logistic_regression": "configs/detector_logreg.yaml"
     }
   },
-  "method": "all_layer",
-  "feature_selection": {
-    "use_scoring": false,
-    "use_layer": true,
-    "use_token": false,
-    "use_edge": false,
-    "use_margin": true
-  },
+  "method": "all_layer_selected_no_include",
   "dataset": {
-    "name": "truthfulqa",
-    "subtype": "first_incorrect",
-    "raw_path": "data/data_raw/TruthfulQA.csv",
-    "processed_dir": "data/truthfulqa",
+    "name": "truthfulqa_self_contrastive",
+    "subtype": "model_generated_mutated",
+    "raw_path": "data/truthfulqa",
+    "processed_dir": "data/truthfulqa_self_contrastive",
     "test_size": 0.2,
     "split_seed": 42,
     "overwrite_splits": false
@@ -42,9 +32,10 @@
     "result_root": "outputs/results"
   },
   "runtime": {
-    "device": "cpu",
-    "dtype": "auto",
+    "device": "cuda",
+    "dtype": "float16",
     "resume_features": true,
     "overwrite_features": false
-  }
+  },
+  "training_config": "configs/feature_training/layer_margin_selected_layers.json"
 }

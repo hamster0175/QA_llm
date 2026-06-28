@@ -1,0 +1,21 @@
+{
+  "description": "Collect paper-grade internal signals: teacher-forced scoring, logit uncertainty, hidden-state summaries, and layer causal effects. Edge sensitivity remains disabled for Llama2-7B memory safety.",
+  "extraction": {
+    "feature_set": "internal",
+    "aggregation": "topk_mean",
+    "threshold": 0.6,
+    "top_k": 5,
+    "normalize_scores": true,
+    "answer_mask_mode": "factual",
+    "enable_edge_sensitivity": false,
+    "feature_groups": {
+      "include_scoring": true,
+      "include_uncertainty": true,
+      "include_hidden": true,
+      "include_layer": true,
+      "include_token": false,
+      "include_edge": false,
+      "include_margin": true
+    }
+  }
+}

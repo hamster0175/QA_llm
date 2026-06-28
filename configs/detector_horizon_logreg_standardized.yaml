@@ -1,0 +1,28 @@
+model_name: detector-only
+max_length: 1
+selected_layers:
+  - 0
+feature_output_path: outputs/checkpoints/horizon_logistic_regression_standardized.pt
+detector_config:
+  detector_type: logistic_regression
+  feature_scaler:
+    standardize: true
+    eps: 1.0e-6
+  logistic_regression:
+    lr: 0.001
+    epochs: 60
+    class_weight: 1.0
+    ranking_gamma: 0.2
+    ranking_weight: 1.0
+  horizon_training:
+    horizons:
+      - 0.25
+      - 0.5
+      - 0.75
+      - 1.0
+    aggregator: mean
+    top_k: 3
+    monotonic_weight: 0.05
+    step_loss_weight: 1.0
+    class_weight: auto
+seed: 42

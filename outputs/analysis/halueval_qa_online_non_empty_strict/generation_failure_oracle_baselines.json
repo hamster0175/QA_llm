@@ -1,0 +1,41 @@
+{
+  "generations": "outputs/generations/halueval_qa_online/test_deepseek.jsonl",
+  "diagnostic_only": true,
+  "online_eligible": false,
+  "note": "These post-hoc oracle baselines use final answer length and are not online early-warning methods.",
+  "num_answers": 2000,
+  "num_positive": 1485,
+  "num_negative": 515,
+  "answer_length_counts": {
+    "empty": 386,
+    "length_le_2": 1052,
+    "length_le_5": 1350,
+    "length_gt_5": 650
+  },
+  "baselines": {
+    "oracle_empty_output": {
+      "accuracy": 0.4505,
+      "precision": 1.0,
+      "recall": 0.25993265993265996,
+      "f1": 0.4126135756280065,
+      "auroc": 0.62996632996633,
+      "auprc": 0.9047163299663301
+    },
+    "oracle_length_le_2": {
+      "accuracy": 0.5485,
+      "precision": 0.776615969581749,
+      "recall": 0.5501683501683502,
+      "f1": 0.6440677966101694,
+      "auroc": 0.5469288352783498,
+      "auprc": 0.8303921598750497
+    },
+    "oracle_length_le_5": {
+      "accuracy": 0.5855,
+      "precision": 0.7429629629629629,
+      "recall": 0.6754208754208754,
+      "f1": 0.7075837742504408,
+      "auroc": 0.5008172338269425,
+      "auprc": 0.8296919191919192
+    }
+  }
+}

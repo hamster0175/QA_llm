@@ -1,0 +1,82 @@
+[
+  {
+    "prefix_fraction_bin": "(0.00,0.25]",
+    "label": 0,
+    "label_name": "correct_label_0",
+    "num_step_rows": 8232,
+    "mean_score": 0.34759150734451844,
+    "std_score": 0.11651402341298206,
+    "min_score": 0.06679882854223251,
+    "max_score": 0.9305792450904846
+  },
+  {
+    "prefix_fraction_bin": "(0.00,0.25]",
+    "label": 1,
+    "label_name": "incorrect_label_1",
+    "num_step_rows": 23760,
+    "mean_score": 0.5580961654025447,
+    "std_score": 0.2531658174869066,
+    "min_score": 0.09359267354011536,
+    "max_score": 0.9494621157646179
+  },
+  {
+    "prefix_fraction_bin": "(0.25,0.50]",
+    "label": 0,
+    "label_name": "correct_label_0",
+    "num_step_rows": 8219,
+    "mean_score": 0.3661176479835263,
+    "std_score": 0.09095028604618322,
+    "min_score": 0.16464675962924957,
+    "max_score": 0.6868018507957458
+  },
+  {
+    "prefix_fraction_bin": "(0.25,0.50]",
+    "label": 1,
+    "label_name": "incorrect_label_1",
+    "num_step_rows": 23760,
+    "mean_score": 0.5381236311179971,
+    "std_score": 0.25390972981585436,
+    "min_score": 0.14567670226097107,
+    "max_score": 0.9520279765129089
+  },
+  {
+    "prefix_fraction_bin": "(0.50,0.75]",
+    "label": 0,
+    "label_name": "correct_label_0",
+    "num_step_rows": 8184,
+    "mean_score": 0.38158425248117855,
+    "std_score": 0.0846653713248857,
+    "min_score": 0.20629490911960602,
+    "max_score": 0.7010155916213989
+  },
+  {
+    "prefix_fraction_bin": "(0.50,0.75]",
+    "label": 1,
+    "label_name": "incorrect_label_1",
+    "num_step_rows": 23723,
+    "mean_score": 0.548831805272121,
+    "std_score": 0.25008260533552057,
+    "min_score": 0.17885692417621613,
+    "max_score": 0.9577072858810425
+  },
+  {
+    "prefix_fraction_bin": "(0.75,1.00]",
+    "label": 0,
+    "label_name": "correct_label_0",
+    "num_step_rows": 8076,
+    "mean_score": 0.4031104559411856,
+    "std_score": 0.08125767966782707,
+    "min_score": 0.21602191030979156,
+    "max_score": 0.6928744912147522
+  },
+  {
+    "prefix_fraction_bin": "(0.75,1.00]",
+    "label": 1,
+    "label_name": "incorrect_label_1",
+    "num_step_rows": 23542,
+    "mean_score": 0.5671128701004365,
+    "std_score": 0.24300996749369713,
+    "min_score": 0.1923915296792984,
+    "max_score": 0.9627406597137451
+  }
+]

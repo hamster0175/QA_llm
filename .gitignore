@@ -1,18 +1,22 @@
-@"
 __pycache__/
 *.pyc
 .venv/
 .env
 
-outputs/
-data/data_raw/
-data/*_generations/
-data/*_generations_*/
-data/*_self_contrastive*/
-data/*_self_correct*/
-
+# Large/intermediate artifacts
 *.pt
 *.pth
 *.npz
 *.parquet
-"@ | Set-Content .gitignore -Encoding UTF8
+outputs/features/
+outputs/logs/
+outputs/human_audit/
+outputs/checkpoints/
+outputs/checkpoints/**/*.pt
+
+# Temporary/generated intermediate datasets
+data/tmp_unused/
+data/*_generations/
+data/*_generations_/
+data/*_self_contrastive*/
+data/*_self_correct*/

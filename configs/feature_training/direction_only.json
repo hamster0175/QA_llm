@@ -1,0 +1,25 @@
+{
+  "description": "Use only counterfactual wrongness-direction projection/cosine features estimated from paired training records.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": false,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": true,
+    "use_margin": true,
+    "direction_source_prefixes": [
+      "hidden",
+      "uncertainty",
+      "scoring",
+      "layer"
+    ],
+    "direction_group_prefixes": [
+      "hidden",
+      "uncertainty",
+      "scoring",
+      "layer"
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "overall": {
+    "auroc": 0.3927294677598666,
+    "auprc": 0.7239792705718798,
+    "f1": 0.8800856531049251,
+    "accuracy": 0.7859327217125383,
+    "precision": 0.7861514919663352,
+    "recall": 0.9995136186770428,
+    "threshold": 0.5
+  },
+  "threshold_tuned": {
+    "auroc": 0.3927294677598666,
+    "auprc": 0.7239792705718798,
+    "f1": 0.8784886217260627,
+    "accuracy": 0.7836391437308868,
+    "precision": 0.7863182167563413,
+    "recall": 0.995136186770428,
+    "threshold": 0.63
+  },
+  "threshold_tuned_accuracy": {
+    "auroc": 0.3927294677598666,
+    "auprc": 0.7239792705718798,
+    "f1": 0.8590574045119499,
+    "accuracy": 0.7587920489296636,
+    "precision": 0.7942998760842627,
+    "recall": 0.9353112840466926,
+    "threshold": 0.72
+  },
+  "pair_level": {
+    "pair_accuracy": 0.0,
+    "num_pairs": 0.0,
+    "num_ties": 0.0,
+    "mean_score_margin": 0.0
+  },
+  "feature_importance": {
+    "baseline_auroc": 0.3927294677598666,
+    "by_feature": {
+      "direction.synthetic_global_cosine": 0.009469670650361306,
+      "direction.synthetic_last_norm_cosine": 0.003706920511395262,
+      "direction.synthetic_mean_norm_cosine": -5.384936075597535e-05,
+      "direction.synthetic_mean_drift_cosine": -0.000697436075597524,
+      "direction.synthetic_token_std_cosine": -0.014198860478043307,
+      "direction.synthetic_mean_drift_projection": -0.020798881322957263,
+      "direction.synthetic_global_projection": -0.05950354363535293,
+      "direction.synthetic_token_std_projection": -0.06702768899388545,
+      "direction.synthetic_mean_norm_projection": -0.10479954141189551,
+      "direction.synthetic_last_norm_projection": -0.12327334630350195
+    },
+    "by_group": {
+      "direction": -0.10790890772651474
+    }
+  },
+  "by_dataset": {
+    "truthfulqa_online_generation_full_natural_test": {
+      "auroc": 0.3927294677598666,
+      "auprc": 0.7239792705718798,
+      "f1": 0.8800856531049251,
+      "accuracy": 0.7859327217125383,
+      "precision": 0.7861514919663352,
+      "recall": 0.9995136186770428,
+      "threshold": 0.5
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "description": "Online scalar features with length/progress confounds removed.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": false,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": false,
+    "use_online": true,
+    "online_feature_groups": [
+      "scalar"
+    ],
+    "online_exclude_feature_names": [
+      "online.step_index",
+      "online.generated_token_count",
+      "online.max_new_tokens",
+      "online.prefix_fraction",
+      "online.generated_eos"
+    ]
+  }
+}

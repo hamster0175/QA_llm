@@ -1,0 +1,31 @@
+{
+  "description": "Online scalar + trajectory features with margin/confidence trajectory terms removed.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": false,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": false,
+    "use_online": true,
+    "online_feature_groups": [
+      "scalar",
+      "trajectory"
+    ],
+    "online_exclude_feature_names": [
+      "online.traj.margin_slope",
+      "online.traj.recent3_margin_mean",
+      "online.traj.recent3_margin_max",
+      "online.traj.recent3_margin_std",
+      "online.traj.top1_prob_drop",
+      "online.traj.margin_collapse",
+      "online.traj.early25_margin_mean",
+      "online.traj.early25_margin_min",
+      "online.traj.early50_margin_mean",
+      "online.traj.early50_margin_min",
+      "online.traj.early75_margin_mean",
+      "online.traj.early75_margin_min"
+    ]
+  }
+}

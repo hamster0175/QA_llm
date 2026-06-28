@@ -84,8 +84,9 @@ def run_training(
         model_cfg=model_cfg,
     ).to(device)
 
-    train_tensors = _records_to_tensors(train_records, device=device, torch=torch)
-    dev_tensors = _records_to_tensors(dev_records, device=device, torch=torch)
+    feature_scaler = _fit_feature_scaler(train_records, config.detector_config)
+    train_tensors = _records_to_tensors(train_records, device=device, torch=torch, feature_scaler=feature_scaler)
+    dev_tensors = _records_to_tensors(dev_records, device=device, torch=torch, feature_scaler=feature_scaler)
 
     lr = float(model_cfg.get("lr", 1e-3))
     epochs = int(model_cfg.get("epochs", 20))
@@ -126,6 +127,7 @@ def run_training(
         best_threshold=best_threshold,
         best_accuracy_threshold=best_accuracy_threshold,
         torch=torch,
+        feature_scaler=feature_scaler,
     )
     LOGGER.info("Dev metrics: %s", metrics)
     return metrics
@@ -176,12 +178,19 @@ def evaluate_trained_detector(
     }, best_threshold, best_accuracy_threshold
 
 
-def _records_to_tensors(records: list[dict[str, Any]], device: Any, torch: Any) -> dict[str, Any]:
+def _records_to_tensors(
+    records: list[dict[str, Any]],
+    device: Any,
+    torch: Any,
+    feature_scaler: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Convert feature records into tensors for training or evaluation."""
     if not records:
         raise ValueError("Feature records must not be empty")
+    matrix = np.stack([np.asarray(record["feature_vector"], dtype=np.float32) for record in records], axis=0)
+    matrix = _apply_feature_scaler_numpy(matrix, feature_scaler)
     features = torch.tensor(
-        np.stack([np.asarray(record["feature_vector"], dtype=np.float32) for record in records], axis=0),
+        matrix,
         dtype=torch.float32,
         device=device,
     )
@@ -211,6 +220,36 @@ def _records_to_tensors(records: list[dict[str, Any]], device: Any, torch: Any) 
     }
 
 
+def _fit_feature_scaler(records: list[dict[str, Any]], detector_config: dict[str, Any]) -> dict[str, Any]:
+    """Fit an optional train-set feature standardizer from detector_config."""
+    cfg = dict(detector_config.get("feature_scaler", {}))
+    enabled = bool(cfg.get("standardize", cfg.get("enabled", False)))
+    eps = float(cfg.get("eps", 1e-6))
+    if not enabled:
+        return {"standardize": False}
+    matrix = np.stack([np.asarray(record["feature_vector"], dtype=np.float32) for record in records], axis=0)
+    mean = matrix.mean(axis=0)
+    scale = matrix.std(axis=0)
+    scale = np.where(scale < eps, 1.0, scale)
+    return {
+        "standardize": True,
+        "eps": eps,
+        "mean": mean.astype(float).tolist(),
+        "scale": scale.astype(float).tolist(),
+    }
+
+
+def _apply_feature_scaler_numpy(matrix: np.ndarray, feature_scaler: dict[str, Any] | None) -> np.ndarray:
+    """Apply a checkpoint feature scaler to a feature matrix when present."""
+    if not feature_scaler or not bool(feature_scaler.get("standardize", False)):
+        return np.asarray(matrix, dtype=np.float32)
+    mean = np.asarray(feature_scaler.get("mean"), dtype=np.float32)
+    scale = np.asarray(feature_scaler.get("scale"), dtype=np.float32)
+    if mean.shape != matrix.shape[1:] or scale.shape != matrix.shape[1:]:
+        raise ValueError("Feature scaler shape does not match feature matrix dimension")
+    return ((np.asarray(matrix, dtype=np.float32) - mean) / scale).astype(np.float32)
+
+
 def _save_checkpoint(
     model: Any,
     out_path: Path,
@@ -221,6 +260,7 @@ def _save_checkpoint(
     best_threshold: float,
     best_accuracy_threshold: float,
     torch: Any,
+    feature_scaler: dict[str, Any] | None = None,
 ) -> None:
     """Save a trained detector checkpoint and sidecar metadata."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -232,6 +272,7 @@ def _save_checkpoint(
         "metrics": metrics,
         "best_threshold": best_threshold,
         "best_accuracy_threshold": best_accuracy_threshold,
+        "feature_scaler": feature_scaler or {"standardize": False},
     }
     torch.save(checkpoint, out_path)
     (out_path.parent / "feature_names.json").write_text(json.dumps(feature_names, ensure_ascii=False, indent=2), encoding="utf-8")

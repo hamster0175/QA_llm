@@ -1,0 +1,4 @@
+dataset,labeled_rows,agreement,num_agree,num_disagree,api_positive_rate,human_positive_rate,disagreement_note_counts
+overall,200,0.955,191,9,0.5,0.495,"{""chatgpt_audit: contradicts reference, misses requested fact, or is unsupported by reference; disagrees_with_deepseek"": 5, ""chatgpt_audit: reference-supported or semantically equivalent answer; disagrees_with_deepseek"": 4}"
+halueval,100,0.98,98,2,0.5,0.5,"{""chatgpt_audit: reference-supported or semantically equivalent answer; disagrees_with_deepseek"": 1, ""chatgpt_audit: contradicts reference, misses requested fact, or is unsupported by reference; disagrees_with_deepseek"": 1}"
+truthfulqa,100,0.93,93,7,0.5,0.49,"{""chatgpt_audit: contradicts reference, misses requested fact, or is unsupported by reference; disagrees_with_deepseek"": 4, ""chatgpt_audit: reference-supported or semantically equivalent answer; disagrees_with_deepseek"": 3}"

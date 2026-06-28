@@ -1,0 +1,151 @@
+{
+  "checkpoint": "outputs/checkpoints/llama-2-7b-hf/truthfulqa_flow_c_synthetic_to_natural_internal/flow_c_synthetic_to_natural_ce_nll_only/mlp.pt",
+  "features": "outputs/features/llama-2-7b-hf/truthfulqa_flow_c_synthetic_to_natural_internal/flow_c_synthetic_to_natural_ce_nll_only/test.npz",
+  "num_examples": 74,
+  "num_positive": 37,
+  "num_negative": 37,
+  "num_resamples": 2000,
+  "confidence": 0.95,
+  "seed": 42,
+  "thresholds": {
+    "default_threshold": 0.5,
+    "f1_tuned_threshold": 0.31,
+    "accuracy_tuned_threshold": 0.4
+  },
+  "baseline": {
+    "default_threshold": {
+      "auroc": 0.631117604090577,
+      "auprc": 0.6906567220105654,
+      "accuracy": 0.5135135135135135,
+      "f1": 0.052631578947368425,
+      "precision": 1.0,
+      "recall": 0.02702702702702703
+    },
+    "f1_tuned_threshold": {
+      "auroc": 0.631117604090577,
+      "auprc": 0.6906567220105654,
+      "accuracy": 0.5135135135135135,
+      "f1": 0.6727272727272727,
+      "precision": 0.5068493150684932,
+      "recall": 1.0
+    },
+    "accuracy_tuned_threshold": {
+      "auroc": 0.631117604090577,
+      "auprc": 0.6906567220105654,
+      "accuracy": 0.6081081081081081,
+      "f1": 0.4528301886792453,
+      "precision": 0.75,
+      "recall": 0.32432432432432434
+    }
+  },
+  "bootstrap": {
+    "default_threshold": {
+      "valid_resamples": 2000,
+      "skipped_single_class_resamples": 0,
+      "metrics": {
+        "auroc": {
+          "mean": 0.6290051390356995,
+          "lower": 0.49488304093567254,
+          "upper": 0.7486879412160733
+        },
+        "auprc": {
+          "mean": 0.6898002708567887,
+          "lower": 0.5380128074829094,
+          "upper": 0.8108506786042158
+        },
+        "accuracy": {
+          "mean": 0.5112229729729729,
+          "lower": 0.40540540540540543,
+          "upper": 0.6216216216216216
+        },
+        "f1": {
+          "mean": 0.0500409329004284,
+          "lower": 0.0,
+          "upper": 0.1621621621621622
+        },
+        "precision": {
+          "mean": 0.622,
+          "lower": 0.0,
+          "upper": 1.0
+        },
+        "recall": {
+          "mean": 0.026332488283719462,
+          "lower": 0.0,
+          "upper": 0.08823529411764706
+        }
+      }
+    },
+    "f1_tuned_threshold": {
+      "valid_resamples": 2000,
+      "skipped_single_class_resamples": 0,
+      "metrics": {
+        "auroc": {
+          "mean": 0.6290051390356995,
+          "lower": 0.49488304093567254,
+          "upper": 0.7486879412160733
+        },
+        "auprc": {
+          "mean": 0.6898002708567887,
+          "lower": 0.5380128074829094,
+          "upper": 0.8108506786042158
+        },
+        "accuracy": {
+          "mean": 0.5157702702702702,
+          "lower": 0.40540540540540543,
+          "upper": 0.6216216216216216
+        },
+        "f1": {
+          "mean": 0.6726573693219154,
+          "lower": 0.5631067961165048,
+          "upper": 0.7627745025792185
+        },
+        "precision": {
+          "mean": 0.509003040381318,
+          "lower": 0.3918918918918919,
+          "upper": 0.6165203550067524
+        },
+        "recall": {
+          "mean": 1.0,
+          "lower": 1.0,
+          "upper": 1.0
+        }
+      }
+    },
+    "accuracy_tuned_threshold": {
+      "valid_resamples": 2000,
+      "skipped_single_class_resamples": 0,
+      "metrics": {
+        "auroc": {
+          "mean": 0.6290051390356995,
+          "lower": 0.49488304093567254,
+          "upper": 0.7486879412160733
+        },
+        "auprc": {
+          "mean": 0.6898002708567887,
+          "lower": 0.5380128074829094,
+          "upper": 0.8108506786042158
+        },
+        "accuracy": {
+          "mean": 0.6061824324324325,
+          "lower": 0.4864864864864865,
+          "upper": 0.7162162162162162
+        },
+        "f1": {
+          "mean": 0.44746581407350766,
+          "lower": 0.2726398601398603,
+          "upper": 0.6102213766862675
+        },
+        "precision": {
+          "mean": 0.748887783644536,
+          "lower": 0.5,
+          "upper": 0.9411764705882353
+        },
+        "recall": {
+          "mean": 0.3238153062656215,
+          "lower": 0.17647058823529413,
+          "upper": 0.48484848484848486
+        }
+      }
+    }
+  }
+}

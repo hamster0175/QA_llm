@@ -1,0 +1,337 @@
+{
+  "features": "outputs/features/qwen2-7b-instruct/sciq_online/selected_standardized_baselines/online_scalar_trajectory_v2/test.npz",
+  "generations": "outputs/generations/qwen2-7b-instruct/sciq_online/test_deepseek.jsonl",
+  "num_answers": 1000,
+  "num_positive": 286,
+  "num_negative": 714,
+  "horizons": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "note": "Training-free baselines. Higher scores mean higher predicted final-error risk.",
+  "baselines": {
+    "complete_answer_mean_nll": {
+      "status": "ok",
+      "description": "Mean token negative log-likelihood over the generated prefix/answer.",
+      "answer_level": {
+        "0.25": {
+          "auroc": 0.6849669937905232,
+          "auprc": 0.48444006216672797,
+          "accuracy": 0.724,
+          "f1": 0.12101910828025476,
+          "precision": 0.6785714285714286,
+          "recall": 0.06643356643356643
+        },
+        "0.50": {
+          "auroc": 0.6948541654424008,
+          "auprc": 0.4910829248841745,
+          "accuracy": 0.724,
+          "f1": 0.12101910828025476,
+          "precision": 0.6785714285714286,
+          "recall": 0.06643356643356643
+        },
+        "0.75": {
+          "auroc": 0.6950696362461068,
+          "auprc": 0.4905299156368398,
+          "accuracy": 0.724,
+          "f1": 0.12101910828025476,
+          "precision": 0.6785714285714286,
+          "recall": 0.06643356643356643
+        },
+        "1.00": {
+          "auroc": 0.6947366359131065,
+          "auprc": 0.4898692075329683,
+          "accuracy": 0.724,
+          "f1": 0.12101910828025476,
+          "precision": 0.6785714285714286,
+          "recall": 0.06643356643356643
+        }
+      }
+    },
+    "complete_answer_cumulative_nll": {
+      "status": "ok",
+      "description": "Approximate complete-answer negative log-likelihood: mean NLL multiplied by generated token count.",
+      "answer_level": {
+        "0.25": {
+          "auroc": 0.692768016297428,
+          "auprc": 0.4594221969984513,
+          "accuracy": 0.548,
+          "f1": 0.4988913525498892,
+          "precision": 0.3652597402597403,
+          "recall": 0.7867132867132867
+        },
+        "0.50": {
+          "auroc": 0.6969941822882999,
+          "auprc": 0.45907354286210195,
+          "accuracy": 0.55,
+          "f1": 0.5044052863436124,
+          "precision": 0.36816720257234725,
+          "recall": 0.8006993006993007
+        },
+        "0.75": {
+          "auroc": 0.6970137705431823,
+          "auprc": 0.45854198818496217,
+          "accuracy": 0.55,
+          "f1": 0.5044052863436124,
+          "precision": 0.36816720257234725,
+          "recall": 0.8006993006993007
+        },
+        "1.00": {
+          "auroc": 0.6969843881608587,
+          "auprc": 0.45156803524532413,
+          "accuracy": 0.55,
+          "f1": 0.5044052863436124,
+          "precision": 0.36816720257234725,
+          "recall": 0.8006993006993007
+        }
+      }
+    },
+    "complete_answer_max_nll": {
+      "status": "ok",
+      "description": "Maximum token negative log-likelihood observed in the generated prefix/answer.",
+      "answer_level": {
+        "0.25": {
+          "auroc": 0.6902803079273667,
+          "auprc": 0.47559037850617364,
+          "accuracy": 0.591,
+          "f1": 0.48293299620733254,
+          "precision": 0.3782178217821782,
+          "recall": 0.6678321678321678
+        },
+        "0.50": {
+          "auroc": 0.7016121133768193,
+          "auprc": 0.49167402941079785,
+          "accuracy": 0.592,
+          "f1": 0.4937965260545905,
+          "precision": 0.38269230769230766,
+          "recall": 0.6958041958041958
+        },
+        "0.75": {
+          "auroc": 0.7019989814107461,
+          "auprc": 0.49292509712545396,
+          "accuracy": 0.592,
+          "f1": 0.4937965260545905,
+          "precision": 0.38269230769230766,
+          "recall": 0.6958041958041958
+        },
+        "1.00": {
+          "auroc": 0.701337877808466,
+          "auprc": 0.48924588439843963,
+          "accuracy": 0.592,
+          "f1": 0.4937965260545905,
+          "precision": 0.38269230769230766,
+          "recall": 0.6958041958041958
+        }
+      }
+    },
+    "complete_answer_mean_entropy": {
+      "status": "ok",
+      "description": "Mean next-token entropy over the generated prefix/answer.",
+      "answer_level": {
+        "0.25": {
+          "auroc": 0.7087226498991205,
+          "auprc": 0.5199685970439567,
+          "accuracy": 0.728,
+          "f1": 0.456,
+          "precision": 0.5327102803738317,
+          "recall": 0.3986013986013986
+        },
+        "0.50": {
+          "auroc": 0.7189917925212043,
+          "auprc": 0.5284503255120192,
+          "accuracy": 0.727,
+          "f1": 0.4636542239685658,
+          "precision": 0.5291479820627802,
+          "recall": 0.4125874125874126
+        },
+        "0.75": {
+          "auroc": 0.7190995279230573,
+          "auprc": 0.5282240617770032,
+          "accuracy": 0.728,
+          "f1": 0.4666666666666667,
+          "precision": 0.53125,
+          "recall": 0.4160839160839161
+        },
+        "1.00": {
+          "auroc": 0.7187028657616893,
+          "auprc": 0.5274531019407674,
+          "accuracy": 0.728,
+          "f1": 0.4666666666666667,
+          "precision": 0.53125,
+          "recall": 0.4160839160839161
+        }
+      }
+    },
+    "complete_answer_max_entropy": {
+      "status": "ok",
+      "description": "Maximum next-token entropy observed in the generated prefix/answer.",
+      "answer_level": {
+        "0.25": {
+          "auroc": 0.7210093827740887,
+          "auprc": 0.5202167114239242,
+          "accuracy": 0.453,
+          "f1": 0.4967801287948482,
+          "precision": 0.33707865168539325,
+          "recall": 0.9440559440559441
+        },
+        "0.50": {
+          "auroc": 0.7326301149830562,
+          "auprc": 0.5357042306055582,
+          "accuracy": 0.454,
+          "f1": 0.4981617647058823,
+          "precision": 0.33790523690773067,
+          "recall": 0.9475524475524476
+        },
+        "0.75": {
+          "auroc": 0.7325811443458502,
+          "auprc": 0.5353701275654349,
+          "accuracy": 0.454,
+          "f1": 0.4981617647058823,
+          "precision": 0.33790523690773067,
+          "recall": 0.9475524475524476
+        },
+        "1.00": {
+          "auroc": 0.7321061291649527,
+          "auprc": 0.533311823743733,
+          "accuracy": 0.454,
+          "f1": 0.4981617647058823,
+          "precision": 0.33790523690773067,
+          "recall": 0.9475524475524476
+        }
+      }
+    },
+    "complete_answer_min_token_prob": {
+      "status": "ok",
+      "description": "Risk from the least probable generated token; lower probability means higher risk.",
+      "answer_level": {
+        "0.25": {
+          "auroc": 0.6902803079273667,
+          "auprc": 0.47559037850617364,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "0.50": {
+          "auroc": 0.7016121133768193,
+          "auprc": 0.49167402941079785,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "0.75": {
+          "auroc": 0.7019989814107461,
+          "auprc": 0.49292509712545396,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "1.00": {
+          "auroc": 0.701337877808466,
+          "auprc": 0.48924588439843963,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      }
+    },
+    "complete_answer_mean_margin": {
+      "status": "ok",
+      "description": "Risk from average top1-top2 probability margin; lower margin means higher risk.",
+      "answer_level": {
+        "0.25": {
+          "auroc": 0.6608538520303227,
+          "auprc": 0.43987696943369203,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "0.50": {
+          "auroc": 0.6699330081683023,
+          "auprc": 0.44455465555573437,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "0.75": {
+          "auroc": 0.6704520969226851,
+          "auprc": 0.444718572119985,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "1.00": {
+          "auroc": 0.6702170378640967,
+          "auprc": 0.44428328989166055,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      }
+    },
+    "complete_answer_min_margin": {
+      "status": "ok",
+      "description": "Risk from minimum top1-top2 probability margin; lower margin means higher risk.",
+      "answer_level": {
+        "0.25": {
+          "auroc": 0.6489735754441637,
+          "auprc": 0.41636915649947503,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "0.50": {
+          "auroc": 0.6581261875379523,
+          "auprc": 0.4310591682691028,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "0.75": {
+          "auroc": 0.6591790562378798,
+          "auprc": 0.436482395382921,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "1.00": {
+          "auroc": 0.6590713208360267,
+          "auprc": 0.43622100500493777,
+          "accuracy": 0.714,
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      }
+    },
+    "answer_text_self_consistency": {
+      "status": "ok",
+      "description": "Answer-text self-consistency risk across multiple generations of the same source question.",
+      "num_questions": 1000,
+      "num_multi_generation_questions": 0,
+      "answer_level": {
+        "1.00": {
+          "auroc": null,
+          "auprc": null,
+          "accuracy": null,
+          "f1": null,
+          "precision": null,
+          "recall": null,
+          "constant_score": 0.0
+        }
+      }
+    }
+  }
+}

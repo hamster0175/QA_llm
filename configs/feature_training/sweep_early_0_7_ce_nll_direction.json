@@ -1,0 +1,40 @@
+{
+  "description": "Layer sweep ablation: early_0_7 CE-NLL layers plus strict direction from the same features.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": true,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": true,
+    "use_margin": false,
+    "layer_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "layer_feature_types": [
+      "ce_nll"
+    ],
+    "include_layer_aggregates": false,
+    "direction_group_prefixes": [
+      "layer"
+    ],
+    "direction_source_feature_names": [
+      "layer.ce_nll.layer_0",
+      "layer.ce_nll.layer_1",
+      "layer.ce_nll.layer_2",
+      "layer.ce_nll.layer_3",
+      "layer.ce_nll.layer_4",
+      "layer.ce_nll.layer_5",
+      "layer.ce_nll.layer_6",
+      "layer.ce_nll.layer_7"
+    ]
+  }
+}
