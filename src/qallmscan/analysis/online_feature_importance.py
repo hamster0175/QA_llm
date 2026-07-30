@@ -124,6 +124,8 @@ def online_feature_group(name: str) -> str:
         return "margin_confidence_trajectory"
     if name.startswith("online.traj."):
         return "other_trajectory"
+    if name.startswith("online.hidden_"):
+        return "hidden_state_summary"
     if any(token in name for token in ["nll", "entropy", "prob", "margin", "logprob"]):
         return "current_uncertainty"
     return "other_online"

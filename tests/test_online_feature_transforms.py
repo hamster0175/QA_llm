@@ -11,12 +11,99 @@ import numpy as np
 from qallmscan.pipeline.feature_store import load_feature_records, save_feature_records
 from qallmscan.pipeline.online_feature_transforms import (
     run_online_diagnostics_compaction,
+    run_online_effective_time_alignment,
     run_online_feature_merge,
     run_online_generation_text_filter,
     run_online_group_label_shuffle,
     run_online_group_split,
+    run_online_prefix_feature_freeze,
     run_online_trajectory_feature_augmentation,
 )
+
+
+def _effective_time_record(sample_id: str, step: int, prefix_text: str) -> dict[str, object]:
+    record = _record(sample_id, step, 1, 1.0, 0.2, 0.5)
+    names = list(record["feature_names"])
+    vector = np.asarray(record["feature_vector"], dtype=np.float64)
+    names.insert(0, "online.step_index")
+    vector = np.concatenate([[float(step)], vector])
+    record["feature_names"] = names
+    record["feature_vector"] = vector
+    online = record["diagnostics"]["online_generation"]
+    online["prefix_text"] = prefix_text
+    online["final_generated_answer"] = "alpha beta"
+    return record
+
+
+def test_effective_time_alignment_trims_post_answer_rows_and_rebases_progress() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        tmp_path = Path(temp_dir)
+        source = tmp_path / "source.npz"
+        generations = tmp_path / "generations.jsonl"
+        out = tmp_path / "effective.npz"
+        save_feature_records(
+            [
+                _effective_time_record("a", 1, "alpha"),
+                _effective_time_record("a", 2, "alpha beta"),
+                _effective_time_record("a", 3, "alpha beta"),
+            ],
+            source,
+        )
+        generations.write_text(json.dumps({"id": "a", "generated_answer": "alpha beta"}) + "\n", encoding="utf-8")
+
+        summary = run_online_effective_time_alignment(
+            features_path=source,
+            generations_path=generations,
+            out_path=out,
+            require_all=True,
+        )
+        aligned = load_feature_records(out)
+
+        assert summary["post_answer_rows_removed"] == 1
+        assert len(aligned) == 2
+        prefix_index = aligned[0]["feature_names"].index("online.prefix_fraction")
+        assert [row["feature_vector"][prefix_index] for row in aligned] == [0.5, 1.0]
+        effective = aligned[0]["diagnostics"]["online_generation"]["effective_time"]
+        assert effective["effective_answer_tokens"] == 2
+        assert effective["lead_tokens"] == 1
+        assert effective["alignment_status"] == "exact_visible_text"
+
+
+def test_effective_time_alignment_excludes_empty_answers_without_fallback_rows() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        tmp_path = Path(temp_dir)
+        source = tmp_path / "source.npz"
+        generations = tmp_path / "generations.jsonl"
+        out = tmp_path / "effective.npz"
+        save_feature_records(
+            [
+                _effective_time_record("empty", 1, ""),
+                _effective_time_record("valid", 1, "alpha"),
+                _effective_time_record("valid", 2, "alpha beta"),
+            ],
+            source,
+        )
+        generations.write_text(
+            "\n".join(
+                [
+                    json.dumps({"id": "empty", "generated_answer": ""}),
+                    json.dumps({"id": "valid", "generated_answer": "alpha beta"}),
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        summary = run_online_effective_time_alignment(
+            features_path=source,
+            generations_path=generations,
+            out_path=out,
+            require_all=True,
+        )
+        aligned = load_feature_records(out)
+
+        assert summary["alignment_status_counts"] == {"excluded_empty_answer": 1, "exact_visible_text": 1}
+        assert {row["diagnostics"]["online_generation"]["source_sample_id"] for row in aligned} == {"valid"}
 
 
 def _record(sample_id: str, step: int, label: int, nll: float, entropy: float, margin: float) -> dict[str, object]:
@@ -72,6 +159,35 @@ def test_online_trajectory_feature_augmentation_appends_causal_features() -> Non
         cumulative = augmented[1]["feature_vector"][names.index("online.traj.cumulative_mean_nll")]
         assert slope > 0
         assert cumulative == 3.0
+
+
+def test_step_axis_trajectory_uses_causal_token_windows() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        tmp_path = Path(temp_dir)
+        source = tmp_path / "source.npz"
+        out = tmp_path / "traj_v3.npz"
+        save_feature_records(
+            [
+                _record("a", 1, 1, 1.0, 0.2, 0.5),
+                _record("a", 2, 1, 3.0, 0.4, 0.2),
+            ],
+            source,
+        )
+
+        summary = run_online_trajectory_feature_augmentation(
+            features_path=source,
+            out_path=out,
+            recent_window=2,
+            time_axis="step",
+            early_token_checkpoints=[1, 2],
+        )
+        augmented = load_feature_records(out)
+        names = augmented[-1]["feature_names"]
+
+        assert summary["time_axis"] == "step"
+        assert "online.traj.nll_slope_per_token" in names
+        assert "online.traj.first1_nll_mean" in names
+        assert "online.traj.first2_margin_min" in names
 
 
 def test_online_group_label_shuffle_preserves_group_consistency() -> None:
@@ -234,3 +350,30 @@ def test_online_generation_text_filter_keeps_complete_non_empty_groups() -> None
         assert summary["output_answers"] == 1
         assert len(filtered) == 2
         assert {record["diagnostics"]["online_generation"]["source_sample_id"] for record in filtered} == {"answer"}
+
+
+def test_online_prefix_feature_freeze_reuses_only_the_requested_visible_step() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        tmp_path = Path(temp_dir)
+        source = tmp_path / "source.npz"
+        out = tmp_path / "frozen.npz"
+        records = [
+            _record("a", 1, 1, 1.0, 0.2, 0.5),
+            _record("a", 2, 1, 3.0, 0.4, 0.2),
+            _record("b", 1, 0, 2.0, 0.3, 0.4),
+            _record("b", 2, 0, 4.0, 0.5, 0.1),
+        ]
+        save_feature_records(records, source)
+
+        summary = run_online_prefix_feature_freeze(features_path=source, out_path=out, source_step=1)
+        frozen = load_feature_records(out)
+
+        assert summary["answers"] == 2
+        by_answer: dict[str, list[np.ndarray]] = {}
+        for record in frozen:
+            answer_id = record["diagnostics"]["online_generation"]["source_sample_id"]
+            by_answer.setdefault(answer_id, []).append(np.asarray(record["feature_vector"]))
+            assert record["diagnostics"]["online_prefix_freeze"]["source_step"] == 1
+        assert np.array_equal(by_answer["a"][0], by_answer["a"][1])
+        assert np.array_equal(by_answer["b"][0], by_answer["b"][1])
+        assert not np.array_equal(by_answer["a"][0], by_answer["b"][0])

@@ -36,6 +36,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--confidence", type=float, default=0.95)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--horizons", nargs="*", type=float, default=[0.25, 0.5, 0.75, 1.0])
+    parser.add_argument("--token-checkpoints", nargs="*", type=int, default=[1, 2, 4, 8, 16])
+    parser.add_argument(
+        "--aggregators",
+        nargs="*",
+        choices=["last", "mean", "max", "top3_mean", "slope"],
+        default=None,
+    )
+    parser.add_argument("--skip-fraction-metrics", action="store_true")
     parser.add_argument("--resample-group", choices=["answer", "question"], default="answer")
     parser.add_argument("--log-level", default="INFO")
     return parser
@@ -58,6 +66,9 @@ def main(argv: list[str] | None = None) -> int:
         confidence=args.confidence,
         seed=args.seed,
         horizons=args.horizons,
+        token_checkpoints=args.token_checkpoints,
+        aggregators=args.aggregators,
+        include_fraction_metrics=not args.skip_fraction_metrics,
         resample_group=args.resample_group,
     )
     top3 = result["answer_level"]["top3_mean"]["metrics"]["auroc"]
@@ -85,6 +96,9 @@ def run_online_paired_bootstrap_compare(
     confidence: float = 0.95,
     seed: int = 42,
     horizons: list[float] | None = None,
+    token_checkpoints: list[int] | None = None,
+    aggregators: list[str] | None = None,
+    include_fraction_metrics: bool = True,
     resample_group: str = "answer",
 ) -> dict[str, Any]:
     """Compare two checkpoints by resampling generated answers, not prefix rows."""
@@ -137,8 +151,17 @@ def run_online_paired_bootstrap_compare(
         "num_resample_units": len(resample_units),
         "answer_level": {},
         "early_warning": {},
+        "token_checkpoints": {},
     }
-    for name, reducer in _AGGREGATORS.items():
+    selected_answer_aggregators = {
+        name: reducer for name, reducer in _AGGREGATORS.items() if aggregators is None or name in aggregators
+    }
+    selected_early_aggregators = {
+        name: reducer for name, reducer in _EARLY_AGGREGATORS.items() if aggregators is None or name in aggregators
+    }
+    if not selected_answer_aggregators and not selected_early_aggregators:
+        raise ValueError("No compatible aggregators were selected")
+    for name, reducer in selected_answer_aggregators.items():
         base = _group_scores(group_ids, baseline_groups, reducer=reducer)
         cand = _group_scores(group_ids, candidate_groups, reducer=reducer)
         result["answer_level"][name] = paired_bootstrap_metric_differences(
@@ -151,10 +174,10 @@ def run_online_paired_bootstrap_compare(
             resample_units=resample_units,
         )
 
-    for horizon in horizons:
+    for horizon in horizons if include_fraction_metrics else []:
         key = f"{horizon:.2f}"
         result["early_warning"][key] = {}
-        for name, reducer in _EARLY_AGGREGATORS.items():
+        for name, reducer in selected_early_aggregators.items():
             base = _group_scores(group_ids, baseline_groups, reducer=reducer, max_prefix_fraction=horizon)
             cand = _group_scores(group_ids, candidate_groups, reducer=reducer, max_prefix_fraction=horizon)
             result["early_warning"][key][name] = paired_bootstrap_metric_differences(
@@ -166,6 +189,45 @@ def run_online_paired_bootstrap_compare(
                 seed=seed,
                 resample_units=resample_units,
             )
+
+    token_checkpoints = sorted({int(value) for value in (token_checkpoints or [1, 2, 4, 8, 16])})
+    if any(value <= 0 for value in token_checkpoints):
+        raise ValueError("token_checkpoints must contain positive integers")
+    for checkpoint in token_checkpoints:
+        eligible_ids = [
+            group_id
+            for group_id in group_ids
+            if max(int(step["step_index"]) for step in baseline_groups[group_id]["steps"]) > checkpoint
+            and max(int(step["step_index"]) for step in candidate_groups[group_id]["steps"]) > checkpoint
+        ]
+        if not eligible_ids:
+            continue
+        eligible_labels = np.asarray(
+            [int(baseline_groups[group_id]["label"]) for group_id in eligible_ids], dtype=np.int64
+        )
+        eligible_units = _resample_units(eligible_ids, baseline_groups, resample_group=resample_group)
+        checkpoint_result: dict[str, Any] = {
+            "eligible_answers": int(len(eligible_ids)),
+            "coverage": float(len(eligible_ids) / max(len(group_ids), 1)),
+            "aggregators": {},
+        }
+        for name, reducer in selected_early_aggregators.items():
+            base = _group_scores_at_token_checkpoint(
+                eligible_ids, baseline_groups, reducer=reducer, checkpoint=checkpoint
+            )
+            cand = _group_scores_at_token_checkpoint(
+                eligible_ids, candidate_groups, reducer=reducer, checkpoint=checkpoint
+            )
+            checkpoint_result["aggregators"][name] = paired_bootstrap_metric_differences(
+                labels=eligible_labels,
+                baseline_scores=base,
+                candidate_scores=cand,
+                num_resamples=num_resamples,
+                confidence=confidence,
+                seed=seed,
+                resample_units=eligible_units,
+            )
+        result["token_checkpoints"][str(checkpoint)] = checkpoint_result
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -316,6 +378,22 @@ def _group_scores(
         steps = list(groups[group_id]["steps"])
         if max_prefix_fraction is not None:
             steps = _bounded_steps(steps, max_prefix_fraction=max_prefix_fraction)
+        values.append(float(reducer(steps)))
+    return np.asarray(values, dtype=np.float64)
+
+
+def _group_scores_at_token_checkpoint(
+    group_ids: list[str],
+    groups: dict[str, dict[str, Any]],
+    *,
+    reducer: Callable[[list[dict[str, float]]], float],
+    checkpoint: int,
+) -> np.ndarray:
+    values: list[float] = []
+    for group_id in group_ids:
+        steps = [step for step in groups[group_id]["steps"] if int(step["step_index"]) <= checkpoint]
+        if not steps:
+            raise ValueError(f"Answer {group_id} has no prefix at token checkpoint {checkpoint}")
         values.append(float(reducer(steps)))
     return np.asarray(values, dtype=np.float64)
 

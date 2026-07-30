@@ -5,8 +5,8 @@ OUT_ROOT=${OUT_ROOT:-outputs/human_audit}
 NUM_SAMPLES=${NUM_SAMPLES:-200}
 SEED=${SEED:-42}
 PER_DATASET_SAMPLES=${PER_DATASET_SAMPLES:-$((NUM_SAMPLES / 2))}
-TRUTHFULQA_TRAIN=${TRUTHFULQA_TRAIN:-outputs/generations/truthfulqa_online_5x/train_deepseek.jsonl}
-TRUTHFULQA_TEST=${TRUTHFULQA_TEST:-outputs/generations/truthfulqa_online_5x/test_deepseek.jsonl}
+TRUTHFULQA_TRAIN=${TRUTHFULQA_TRAIN:-outputs/generations/truthfulqa_online_generation_train_full_deepseek.jsonl}
+TRUTHFULQA_TEST=${TRUTHFULQA_TEST:-outputs/generations/truthfulqa_online_generation_test_full164_deepseek.jsonl}
 HALUEVAL_TRAIN=${HALUEVAL_TRAIN:-outputs/generations/halueval_qa_online/train_deepseek.jsonl}
 HALUEVAL_TEST=${HALUEVAL_TEST:-outputs/generations/halueval_qa_online/test_deepseek.jsonl}
 

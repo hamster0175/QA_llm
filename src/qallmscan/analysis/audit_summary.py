@@ -65,13 +65,22 @@ def summarize_audit_csv(
         "audit_metadata": _audit_metadata(rows),
         "overall": _summarize_rows(labeled_rows),
         "by_dataset": {},
+        "by_model_dataset": {},
         "disagreement_examples": [],
     }
 
     by_dataset: dict[str, list[dict[str, str]]] = defaultdict(list)
+    by_model_dataset: dict[str, list[dict[str, str]]] = defaultdict(list)
     for row in labeled_rows:
-        by_dataset[_normalize_dataset(row.get("dataset", ""))].append(row)
+        dataset = _normalize_dataset(row.get("dataset", ""))
+        model = _normalize_model(row.get("model", ""))
+        by_dataset[dataset].append(row)
+        by_model_dataset[f"{model}::{dataset}"].append(row)
     summary["by_dataset"] = {dataset: _summarize_rows(dataset_rows) for dataset, dataset_rows in sorted(by_dataset.items())}
+    summary["by_model_dataset"] = {
+        key: _summarize_rows(group_rows)
+        for key, group_rows in sorted(by_model_dataset.items())
+    }
     summary["disagreement_examples"] = _disagreement_examples(labeled_rows)
 
     out_json_path.parent.mkdir(parents=True, exist_ok=True)
@@ -119,7 +128,22 @@ def _normalize_dataset(value: str) -> str:
         return "truthfulqa"
     if "halueval" in text:
         return "halueval"
+    if "triviaqa" in text or "trivia_qa" in text:
+        return "triviaqa"
+    if "sciq" in text:
+        return "sciq"
     return text or "unknown"
+
+
+def _normalize_model(value: str) -> str:
+    text = str(value or "").strip().lower()
+    if not text:
+        return "unknown_model"
+    if "llama" in text and "2" in text:
+        return "llama2"
+    if "qwen" in text:
+        return "qwen2"
+    return text
 
 
 def _summarize_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
@@ -183,10 +207,15 @@ def _disagreement_examples(rows: list[dict[str, str]], limit: int = 25) -> list[
 
 def _write_group_csv(summary: dict[str, Any], out_csv_path: Path) -> None:
     out_csv_path.parent.mkdir(parents=True, exist_ok=True)
-    rows = [{"dataset": "overall", **summary["overall"]}]
-    rows.extend({"dataset": dataset, **payload} for dataset, payload in summary["by_dataset"].items())
+    rows = [{"group_type": "overall", "group": "overall", **summary["overall"]}]
+    rows.extend({"group_type": "dataset", "group": dataset, **payload} for dataset, payload in summary["by_dataset"].items())
+    rows.extend(
+        {"group_type": "model_dataset", "group": key, **payload}
+        for key, payload in summary.get("by_model_dataset", {}).items()
+    )
     fieldnames = [
-        "dataset",
+        "group_type",
+        "group",
         "labeled_rows",
         "agreement",
         "num_agree",

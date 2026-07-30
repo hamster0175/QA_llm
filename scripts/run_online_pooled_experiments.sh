@@ -11,13 +11,13 @@ KEEP_WORK=${KEEP_WORK:-0}
 METHOD=${METHOD:-online_scalar_trajectory_v2}
 DETECTOR_CONFIG=${DETECTOR_CONFIG:-configs/detector_horizon_logreg_standardized.yaml}
 
-TQA_FEATURE_ROOT=${TQA_FEATURE_ROOT:-outputs/features/llama-2-7b-hf/truthfulqa_online_5x/selected}
+TQA_FEATURE_ROOT=${TQA_FEATURE_ROOT:-outputs/features/llama-2-7b-hf/truthfulqa_online_generation_full_standardized/selected_standardized_baselines}
 HALU_FEATURE_ROOT=${HALU_FEATURE_ROOT:-outputs/features/llama-2-7b-hf/halueval_qa_online/selected_standardized_baselines}
 TQA_SELECTED="$TQA_FEATURE_ROOT/$METHOD"
 HALU_SELECTED="$HALU_FEATURE_ROOT/$METHOD"
 
-WORK_ROOT=${WORK_ROOT:-outputs/features/llama-2-7b-hf/pooled_online/truthfulqa_plus_halueval/$METHOD}
-CHECKPOINT_ROOT=${CHECKPOINT_ROOT:-outputs/checkpoints/llama-2-7b-hf/pooled_online/truthfulqa_plus_halueval/$METHOD}
+WORK_ROOT=${WORK_ROOT:-outputs/features/llama-2-7b-hf/pooled_online/truthfulqa_basic_plus_halueval/$METHOD}
+CHECKPOINT_ROOT=${CHECKPOINT_ROOT:-outputs/checkpoints/llama-2-7b-hf/pooled_online/truthfulqa_basic_plus_halueval/$METHOD}
 RESULT_ROOT=${RESULT_ROOT:-outputs/results/llama-2-7b-hf/pooled_online}
 ANALYSIS_ROOT=${ANALYSIS_ROOT:-outputs/analysis/pooled_online}
 PAPER_ROOT=${PAPER_ROOT:-outputs/analysis/paper_tables}
@@ -76,8 +76,8 @@ if [[ ! -f "$CHECKPOINT" ]]; then
     --device "$DEVICE"
 fi
 
-TQA_RESULT_DIR="$RESULT_ROOT/truthfulqa_plus_halueval_to_truthfulqa/$METHOD"
-HALU_RESULT_DIR="$RESULT_ROOT/truthfulqa_plus_halueval_to_halueval/$METHOD"
+TQA_RESULT_DIR="$RESULT_ROOT/truthfulqa_basic_plus_halueval_to_truthfulqa/$METHOD"
+HALU_RESULT_DIR="$RESULT_ROOT/truthfulqa_basic_plus_halueval_to_halueval/$METHOD"
 mkdir -p "$TQA_RESULT_DIR" "$HALU_RESULT_DIR"
 
 python -m qallmscan.online_generation_analysis \
@@ -107,14 +107,14 @@ python -m qallmscan.online_generation_analysis \
 
 # Re-score existing cross-dataset checkpoints with target-domain dev calibration.
 CROSS_ROOT="outputs/checkpoints/llama-2-7b-hf/cross_dataset_online"
-TQA_TO_HALU_CKPT="$CROSS_ROOT/truthfulqa_online_5x_to_halueval_qa_online/$METHOD/horizon_logreg_standardized.pt"
-HALU_TO_TQA_CKPT="$CROSS_ROOT/halueval_qa_online_to_truthfulqa_online_5x/$METHOD/horizon_logreg_standardized.pt"
+TQA_TO_HALU_CKPT="$CROSS_ROOT/truthfulqa_online_generation_full_standardized_to_halueval_qa_online/$METHOD/horizon_logreg_standardized.pt"
+HALU_TO_TQA_CKPT="$CROSS_ROOT/halueval_qa_online_to_truthfulqa_online_generation_full_standardized/$METHOD/horizon_logreg_standardized.pt"
 if [[ -f "$TQA_TO_HALU_CKPT" ]]; then
   python -m qallmscan.online_generation_analysis \
     --checkpoint "$TQA_TO_HALU_CKPT" \
     --features "$HALU_SELECTED/test.npz" \
     --calibration-features "$HALU_SELECTED/dev.npz" \
-    --out "outputs/results/llama-2-7b-hf/cross_dataset_online/truthfulqa_online_5x_to_halueval_qa_online/$METHOD/answer_level_target_calibrated.json" \
+    --out "outputs/results/llama-2-7b-hf/cross_dataset_online/truthfulqa_online_generation_full_standardized_to_halueval_qa_online/$METHOD/answer_level_target_calibrated.json" \
     --device "$DEVICE"
 fi
 if [[ -f "$HALU_TO_TQA_CKPT" ]]; then
@@ -122,7 +122,7 @@ if [[ -f "$HALU_TO_TQA_CKPT" ]]; then
     --checkpoint "$HALU_TO_TQA_CKPT" \
     --features "$TQA_SELECTED/test.npz" \
     --calibration-features "$TQA_DEV" \
-    --out "outputs/results/llama-2-7b-hf/cross_dataset_online/halueval_qa_online_to_truthfulqa_online_5x/$METHOD/answer_level_target_calibrated.json" \
+    --out "outputs/results/llama-2-7b-hf/cross_dataset_online/halueval_qa_online_to_truthfulqa_online_generation_full_standardized/$METHOD/answer_level_target_calibrated.json" \
     --device "$DEVICE"
 fi
 
@@ -141,7 +141,7 @@ if [[ "$RUN_BOOTSTRAP" == "1" ]]; then
       --num-resamples "$NUM_BOOTSTRAP"
   done
 
-  TQA_CKPT_ROOT="outputs/checkpoints/llama-2-7b-hf/truthfulqa_online_5x_standardized"
+  TQA_CKPT_ROOT="outputs/checkpoints/llama-2-7b-hf/truthfulqa_online_generation_full_standardized_baselines"
   for baseline in online_scalar_trajectory_v2 online_scalar_only online_length_only; do
     python -m qallmscan.online_bootstrap_compare \
       --baseline-checkpoint "$TQA_CKPT_ROOT/$baseline/horizon_logreg_standardized.pt" \
@@ -158,11 +158,11 @@ fi
 
 python -m qallmscan.online_paper_tables \
   --result "halueval_indomain=outputs/results/llama-2-7b-hf/halueval_qa_online_standardized_baselines/online_scalar_trajectory_v2/answer_level.json" \
-  --result "truthfulqa_indomain=outputs/results/llama-2-7b-hf/truthfulqa_online_5x_standardized/online_scalar_trajectory_v2/answer_level.json" \
-  --result "cross_tqa_to_halueval_sourcecal=outputs/results/llama-2-7b-hf/cross_dataset_online/truthfulqa_online_5x_to_halueval_qa_online/$METHOD/answer_level.json" \
-  --result "cross_tqa_to_halueval_targetcal=outputs/results/llama-2-7b-hf/cross_dataset_online/truthfulqa_online_5x_to_halueval_qa_online/$METHOD/answer_level_target_calibrated.json" \
-  --result "cross_halueval_to_tqa_sourcecal=outputs/results/llama-2-7b-hf/cross_dataset_online/halueval_qa_online_to_truthfulqa_online_5x/$METHOD/answer_level.json" \
-  --result "cross_halueval_to_tqa_targetcal=outputs/results/llama-2-7b-hf/cross_dataset_online/halueval_qa_online_to_truthfulqa_online_5x/$METHOD/answer_level_target_calibrated.json" \
+  --result "truthfulqa_indomain=outputs/results/llama-2-7b-hf/truthfulqa_online_generation_full_standardized_baselines/online_scalar_trajectory_v2/answer_level.json" \
+  --result "cross_tqa_to_halueval_sourcecal=outputs/results/llama-2-7b-hf/cross_dataset_online/truthfulqa_online_generation_full_standardized_to_halueval_qa_online/$METHOD/answer_level.json" \
+  --result "cross_tqa_to_halueval_targetcal=outputs/results/llama-2-7b-hf/cross_dataset_online/truthfulqa_online_generation_full_standardized_to_halueval_qa_online/$METHOD/answer_level_target_calibrated.json" \
+  --result "cross_halueval_to_tqa_sourcecal=outputs/results/llama-2-7b-hf/cross_dataset_online/halueval_qa_online_to_truthfulqa_online_generation_full_standardized/$METHOD/answer_level.json" \
+  --result "cross_halueval_to_tqa_targetcal=outputs/results/llama-2-7b-hf/cross_dataset_online/halueval_qa_online_to_truthfulqa_online_generation_full_standardized/$METHOD/answer_level_target_calibrated.json" \
   --result "pooled_to_truthfulqa_sourcecal=$TQA_RESULT_DIR/answer_level.json" \
   --result "pooled_to_truthfulqa_targetcal=$TQA_RESULT_DIR/answer_level_target_calibrated.json" \
   --result "pooled_to_halueval_sourcecal=$HALU_RESULT_DIR/answer_level.json" \

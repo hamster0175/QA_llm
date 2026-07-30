@@ -1,0 +1,11 @@
+{
+  "description": "FARE-Prompt-Probe: prompt-end distribution signals plus compact prompt-visible hidden summaries.",
+  "feature_selection": {
+    "use_scoring": false, "use_layer": false, "use_token": false, "use_edge": false,
+    "use_hidden": false, "use_uncertainty": false, "use_direction": false, "use_online": true,
+    "online_feature_groups": ["scalar", "hidden"],
+    "online_feature_prefixes": [
+      "last_token_entropy", "last_top1_prob", "last_top1_top2_margin", "hidden_"
+    ]
+  }
+}

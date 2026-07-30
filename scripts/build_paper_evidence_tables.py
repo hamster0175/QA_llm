@@ -35,11 +35,11 @@ from qallmscan.pipeline.feature_store import load_feature_records
 
 
 DEFAULT_TQA_RESULT = Path(
-    "outputs/results/llama-2-7b-hf/truthfulqa_online_5x_method_sweep/default_top3/answer_level.json"
+    "outputs/results/llama-2-7b-hf/truthfulqa_online_generation_full_standardized_baselines/online_scalar_trajectory_v2_no_length/answer_level.json"
 )
 DEFAULT_TQA_GENERATIONS = [
-    Path("outputs/generations/truthfulqa_online_5x/train_deepseek.jsonl"),
-    Path("outputs/generations/truthfulqa_online_5x/test_deepseek.jsonl"),
+    Path("outputs/generations/truthfulqa_online_generation_train_full_deepseek.jsonl"),
+    Path("outputs/generations/truthfulqa_online_generation_test_full164_deepseek.jsonl"),
 ]
 DEFAULT_HALU_RESULT_ROOT = Path("outputs/results/llama-2-7b-hf/halueval_qa_online_standardized_baselines")
 DEFAULT_HALU_BOOTSTRAP_ROOT = Path("outputs/analysis/halueval_qa_online_standardized_baselines")

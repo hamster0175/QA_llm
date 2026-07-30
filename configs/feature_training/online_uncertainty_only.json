@@ -1,5 +1,5 @@
 {
-  "description": "Token uncertainty and confidence baseline without length/progress features.",
+  "description": "Current-token uncertainty baseline without cumulative, trajectory, or length/progress features.",
   "feature_selection": {
     "use_scoring": false,
     "use_layer": false,
@@ -13,19 +13,10 @@
       "scalar"
     ],
     "online_feature_names": [
-      "online.last_token_logprob",
       "online.last_token_nll",
       "online.last_token_entropy",
-      "online.last_token_prob",
       "online.last_top1_prob",
-      "online.last_top1_top2_margin",
-      "online.mean_token_nll",
-      "online.max_token_nll",
-      "online.mean_token_entropy",
-      "online.max_token_entropy",
-      "online.min_token_prob",
-      "online.mean_top1_top2_margin",
-      "online.min_top1_top2_margin"
+      "online.last_top1_top2_margin"
     ]
   }
 }

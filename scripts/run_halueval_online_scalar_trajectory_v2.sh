@@ -5,6 +5,7 @@ MODEL_CONFIG=${MODEL_CONFIG:-configs/llama2_7b.yaml}
 DETECTOR_CONFIG=${DETECTOR_CONFIG:-configs/detector_horizon_logreg.yaml}
 DEVICE=${DEVICE:-cuda}
 DTYPE=${DTYPE:-float16}
+PROMPT_STYLE=${PROMPT_STYLE:-qa}
 MAX_NEW_TOKENS=${MAX_NEW_TOKENS:-64}
 BATCH_SIZE=${BATCH_SIZE:-4}
 SAVE_EVERY_BATCHES=${SAVE_EVERY_BATCHES:-25}
@@ -20,7 +21,7 @@ python -m qallmscan halueval-online-questions   --data data/halueval_qa/train.js
 python -m qallmscan halueval-online-questions   --data data/halueval_qa/test.jsonl   --out "$DATA_ROOT/test_questions.jsonl"
 
 for split in train test; do
-  python -m qallmscan online-generation-features     --config "$MODEL_CONFIG"     --data "$DATA_ROOT/${split}_questions.jsonl"     --out "$FEATURE_ROOT/raw/${split}.npz"     --generations-out "$GEN_ROOT/${split}.jsonl"     --device "$DEVICE"     --dtype "$DTYPE"     --max-new-tokens "$MAX_NEW_TOKENS"     --capture-every 1     --num-generations 1     --batch-size "$BATCH_SIZE"     --save-every-batches "$SAVE_EVERY_BATCHES"     --label-source input     --dataset-name halueval_qa_online     --resume
+  python -m qallmscan online-generation-features     --config "$MODEL_CONFIG"     --data "$DATA_ROOT/${split}_questions.jsonl"     --out "$FEATURE_ROOT/raw/${split}.npz"     --generations-out "$GEN_ROOT/${split}.jsonl"     --device "$DEVICE"     --dtype "$DTYPE"     --prompt-style "$PROMPT_STYLE"     --max-new-tokens "$MAX_NEW_TOKENS"     --capture-every 1     --num-generations 1     --batch-size "$BATCH_SIZE"     --save-every-batches "$SAVE_EVERY_BATCHES"     --label-source input     --dataset-name halueval_qa_online     --resume
 
   python -m qallmscan judge-generations     --generations "$GEN_ROOT/${split}.jsonl"     --out "$GEN_ROOT/${split}_deepseek.jsonl"
 

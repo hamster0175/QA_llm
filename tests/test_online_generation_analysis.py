@@ -2,16 +2,27 @@
 
 from __future__ import annotations
 
-from qallmscan.analysis.online_generation_analysis import _fixed_fpr_alert_metrics
+from qallmscan.analysis.online_generation_analysis import (
+    _fixed_fpr_alert_metrics,
+    _fixed_fpr_token_alert_metrics,
+    _metrics_for_groups_at_token_checkpoint,
+    _top3_mean,
+)
 
 
 def _group(label: int, scores: list[float]) -> dict[str, object]:
     return {
         "label": label,
         "steps": [
-            {"score": score, "step_index": index + 1, "prefix_fraction": (index + 1) / len(scores)}
+            {
+                "score": score,
+                "step_index": index + 1,
+                "prefix_fraction": (index + 1) / len(scores),
+                "lead_tokens": len(scores) - index - 1,
+            }
             for index, score in enumerate(scores)
         ],
+        "effective_answer_tokens": len(scores),
     }
 
 
@@ -40,3 +51,35 @@ def test_fixed_fpr_alert_metrics_can_use_calibration_groups() -> None:
     assert metrics["calibration_empirical_fpr"] == 0.5
     assert metrics["empirical_fpr"] == 0.5
     assert metrics["alert_recall"] == 0.5
+
+
+def test_token_checkpoint_metrics_exclude_completed_answers() -> None:
+    groups = {
+        "short": _group(0, [0.1]),
+        "long_correct": _group(0, [0.1, 0.2, 0.3]),
+        "long_error": _group(1, [0.8, 0.9, 0.95]),
+    }
+
+    metrics = _metrics_for_groups_at_token_checkpoint(groups, _top3_mean, checkpoint=1)
+
+    assert metrics["eligible_answers"] == 2
+    assert metrics["coverage"] == 2 / 3
+    assert metrics["auroc"] == 1.0
+
+
+def test_fixed_token_alert_reports_actual_lead_tokens() -> None:
+    groups = {
+        "neg": _group(0, [0.1, 0.2, 0.3]),
+        "pos": _group(1, [0.9, 0.8, 0.7]),
+    }
+
+    metrics = _fixed_fpr_token_alert_metrics(
+        groups,
+        target_fpr=0.0,
+        checkpoint=1,
+        calibration_groups=None,
+    )
+
+    assert metrics["alert_recall"] == 1.0
+    assert metrics["avg_alert_step"] == 1.0
+    assert metrics["avg_lead_tokens"] == 2.0

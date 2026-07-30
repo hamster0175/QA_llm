@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from qallmscan.analysis.online_interpretability import _case_studies, _horizon_rows, _trajectory_curve_rows
+from qallmscan.analysis.online_interpretability import (
+    _case_studies,
+    _fixed_token_curve_rows,
+    _horizon_rows,
+    _trajectory_curve_rows,
+)
 
 
 def _step(score: float, prefix: float, nll: float) -> dict[str, object]:
@@ -61,3 +66,19 @@ def test_case_studies_exports_successful_early_warning() -> None:
     assert rows[0]["case_stratum"] == "short_1_2_words"
     assert rows[0]["question"] == "Q?"
     assert rows[0]["risk_trajectory"][0]["score"] == 0.9
+
+
+def test_fixed_token_curves_exclude_answers_completed_at_checkpoint() -> None:
+    long_good = [_step(0.1, 0.01, 1.0), _step(0.2, 0.02, 2.0), _step(0.3, 0.03, 3.0)]
+    short_bad = [_step(0.8, 0.01, 4.0)]
+    groups = {
+        "long-good": {"label": 0, "steps": long_good},
+        "short-bad": {"label": 1, "steps": short_bad},
+    }
+
+    rows = _fixed_token_curve_rows(groups, token_checkpoints=[1])
+
+    by_label = {row["label"]: row for row in rows}
+    assert by_label[0]["eligible_answers"] == 1
+    assert by_label[0]["lead_tokens_mean"] == 2.0
+    assert by_label[1]["eligible_answers"] == 0

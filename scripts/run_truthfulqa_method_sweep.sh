@@ -6,10 +6,10 @@ SEED=${SEED:-42}
 DEV_FRACTION=${DEV_FRACTION:-0.2}
 METHOD=${METHOD:-online_scalar_trajectory_v2}
 DETECTOR_CONFIG=${DETECTOR_CONFIG:-configs/detector_horizon_logreg_standardized.yaml}
-FEATURE_ROOT=${FEATURE_ROOT:-outputs/features/llama-2-7b-hf/truthfulqa_online_5x/selected}
-WORK_ROOT=${WORK_ROOT:-outputs/features/llama-2-7b-hf/truthfulqa_online_5x/method_sweep}
-CHECKPOINT_ROOT=${CHECKPOINT_ROOT:-outputs/checkpoints/llama-2-7b-hf/truthfulqa_online_5x_method_sweep}
-RESULT_ROOT=${RESULT_ROOT:-outputs/results/llama-2-7b-hf/truthfulqa_online_5x_method_sweep}
+FEATURE_ROOT=${FEATURE_ROOT:-outputs/features/llama-2-7b-hf/truthfulqa_online_generation_full_standardized/selected_standardized_baselines}
+WORK_ROOT=${WORK_ROOT:-outputs/features/llama-2-7b-hf/truthfulqa_online_generation_full_standardized/method_sweep}
+CHECKPOINT_ROOT=${CHECKPOINT_ROOT:-outputs/checkpoints/llama-2-7b-hf/truthfulqa_online_generation_full_method_sweep}
+RESULT_ROOT=${RESULT_ROOT:-outputs/results/llama-2-7b-hf/truthfulqa_online_generation_full_method_sweep}
 KEEP_WORK=${KEEP_WORK:-0}
 
 mkdir -p "$WORK_ROOT" "$CHECKPOINT_ROOT" "$RESULT_ROOT"

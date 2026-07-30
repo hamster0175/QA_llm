@@ -1,0 +1,18 @@
+{
+  "description": "MIND-style online hidden summary fused with ODD-HEW scalar and trajectory features.",
+  "feature_selection": {
+    "use_scoring": false,
+    "use_layer": false,
+    "use_token": false,
+    "use_edge": false,
+    "use_hidden": false,
+    "use_uncertainty": false,
+    "use_direction": false,
+    "use_online": true,
+    "online_feature_groups": [
+      "hidden",
+      "scalar",
+      "trajectory"
+    ]
+  }
+}

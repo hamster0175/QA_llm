@@ -16,6 +16,7 @@ from qallmscan.pipeline.online_generation_features import run_online_generation_
 from qallmscan.pipeline.online_feature_transforms import (
     run_online_diagnostics_compaction,
     run_online_feature_merge,
+    run_online_effective_time_alignment,
     run_online_generation_text_filter,
     run_online_group_label_shuffle,
     run_online_group_split,
@@ -187,6 +188,8 @@ def build_parser() -> argparse.ArgumentParser:
     trajectory_parser.add_argument("--recent-window", type=int, default=3)
     trajectory_parser.add_argument("--shuffle-prefix-order", action="store_true")
     trajectory_parser.add_argument("--seed", type=int, default=42)
+    trajectory_parser.add_argument("--time-axis", choices=["fraction", "step"], default="fraction")
+    trajectory_parser.add_argument("--early-token-checkpoints", nargs="*", type=int, default=[1, 2, 4, 8, 16])
     shuffle_parser = transform_subparsers.add_parser("shuffle-labels", help="Shuffle online answer labels by group.")
     shuffle_parser.add_argument("--features", required=True)
     shuffle_parser.add_argument("--out", required=True)
@@ -225,6 +228,15 @@ def build_parser() -> argparse.ArgumentParser:
     generation_filter_parser.add_argument("--min-answer-words", type=int, default=1)
     generation_filter_parser.add_argument("--require-all", action="store_true")
 
+    effective_time_parser = transform_subparsers.add_parser(
+        "effective-time",
+        help="Trim post-answer rows and use progress relative to the judged visible answer.",
+    )
+    effective_time_parser.add_argument("--features", required=True)
+    effective_time_parser.add_argument("--generations", required=True)
+    effective_time_parser.add_argument("--out", required=True)
+    effective_time_parser.add_argument("--require-all", action="store_true")
+
     horizon_parser = subparsers.add_parser(
         "train-horizon-detector",
         help="Train an online detector with answer-level horizon losses.",
@@ -236,6 +248,8 @@ def build_parser() -> argparse.ArgumentParser:
     horizon_parser.add_argument("--device", default="auto")
     horizon_parser.add_argument("--horizons", nargs="*", type=float, default=None)
     horizon_parser.add_argument("--horizon-weights", nargs="*", type=float, default=None)
+    horizon_parser.add_argument("--token-checkpoints", nargs="*", type=int, default=None)
+    horizon_parser.add_argument("--checkpoint-weights", nargs="*", type=float, default=None)
     horizon_parser.add_argument("--aggregator", choices=["topk_mean", "max", "mean", "last"], default=None)
     horizon_parser.add_argument("--top-k", type=int, default=None)
     horizon_parser.add_argument("--monotonic-weight", type=float, default=None)
@@ -441,6 +455,8 @@ def main(argv: list[str] | None = None) -> int:
                 recent_window=args.recent_window,
                 shuffle_prefix_order=args.shuffle_prefix_order,
                 seed=args.seed,
+                time_axis=args.time_axis,
+                early_token_checkpoints=args.early_token_checkpoints,
             )
         elif args.transform_command == "shuffle-labels":
             run_online_group_label_shuffle(
@@ -471,6 +487,13 @@ def main(argv: list[str] | None = None) -> int:
                 min_answer_words=args.min_answer_words,
                 require_all=args.require_all,
             )
+        elif args.transform_command == "effective-time":
+            run_online_effective_time_alignment(
+                features_path=Path(args.features),
+                generations_path=Path(args.generations),
+                out_path=Path(args.out),
+                require_all=args.require_all,
+            )
         else:
             labeled_inputs = []
             for value in args.input:
@@ -494,6 +517,8 @@ def main(argv: list[str] | None = None) -> int:
             requested_device=args.device,
             horizons=args.horizons,
             horizon_weights=args.horizon_weights,
+            token_checkpoints=args.token_checkpoints,
+            checkpoint_weights=args.checkpoint_weights,
             aggregator=args.aggregator,
             top_k=args.top_k,
             monotonic_weight=args.monotonic_weight,

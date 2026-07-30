@@ -10,6 +10,7 @@ DTYPE=${DTYPE:-float16}
 MAX_NEW_TOKENS=${MAX_NEW_TOKENS:-64}
 BATCH_SIZE=${BATCH_SIZE:-4}
 SAVE_EVERY_BATCHES=${SAVE_EVERY_BATCHES:-25}
+PROMPT_STYLE=${PROMPT_STYLE:-qa}
 API_MAX_RETRIES=${API_MAX_RETRIES:-8}
 API_TIMEOUT_SECONDS=${API_TIMEOUT_SECONDS:-90}
 SEED=${SEED:-42}
@@ -54,6 +55,7 @@ for split in train dev test; do
       --num-generations 1 \
       --batch-size "$BATCH_SIZE" \
       --save-every-batches "$SAVE_EVERY_BATCHES" \
+      --prompt-style "$PROMPT_STYLE" \
       --label-source input \
       --dataset-name triviaqa_online \
       --resume

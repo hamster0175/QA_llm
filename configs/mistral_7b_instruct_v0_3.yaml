@@ -1,0 +1,44 @@
+model_name: mistralai/Mistral-7B-Instruct-v0.3
+max_length: 1024
+selected_layers:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 26
+  - 27
+  - 28
+  - 29
+  - 30
+  - 31
+feature_output_path: outputs/features/mistral_7b_instruct_v0_3_scan.jsonl
+detector_config:
+  aggregation: topk_mean
+  threshold: 0.6
+  top_k: 5
+  normalize_scores: true
+  attn_implementation: eager
+  local_files_only: true
+seed: 42

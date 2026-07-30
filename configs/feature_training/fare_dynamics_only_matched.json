@@ -1,0 +1,13 @@
+{
+  "description": "Matched dynamics-only ablation without the four current decoding-state signals.",
+  "feature_selection": {
+    "use_scoring": false, "use_layer": false, "use_token": false, "use_edge": false,
+    "use_hidden": false, "use_uncertainty": false, "use_direction": false, "use_online": true,
+    "online_feature_names": [
+      "online.traj.nll_slope_per_token", "online.traj.entropy_slope_per_token", "online.traj.margin_slope_per_token",
+      "online.traj.recent3_nll_std", "online.traj.recent3_entropy_std", "online.traj.recent3_margin_std",
+      "online.traj.nll_spike_count", "online.traj.entropy_spike_count",
+      "online.traj.top1_prob_drop", "online.traj.margin_collapse"
+    ]
+  }
+}

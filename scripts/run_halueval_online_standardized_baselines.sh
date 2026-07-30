@@ -11,6 +11,7 @@ CHECKPOINT_ROOT=${CHECKPOINT_ROOT:-outputs/checkpoints/llama-2-7b-hf/halueval_qa
 RESULT_ROOT=${RESULT_ROOT:-outputs/results/llama-2-7b-hf/halueval_qa_online_standardized_baselines}
 ANALYSIS_ROOT=${ANALYSIS_ROOT:-outputs/analysis/halueval_qa_online_standardized_baselines}
 PRIMARY_METHOD=${PRIMARY_METHOD:-online_scalar_trajectory_v2}
+RUN_SHUFFLED_PREFIX=${RUN_SHUFFLED_PREFIX:-0}
 COMPACT_ROOT=${COMPACT_ROOT:-$FEATURE_ROOT/compact/$PRIMARY_METHOD}
 SPLIT_ROOT=${SPLIT_ROOT:-$FEATURE_ROOT/dev_split/$PRIMARY_METHOD}
 SELECTED_ROOT=${SELECTED_ROOT:-$FEATURE_ROOT/selected_standardized_baselines}
@@ -40,6 +41,7 @@ methods=(
   online_trajectory_v2_only
   online_scalar_no_length
   online_scalar_trajectory_v2
+  online_scalar_trajectory_v2_no_length
 )
 
 for method in "${methods[@]}"; do
@@ -84,7 +86,7 @@ python -m qallmscan.online_generation_analysis   --checkpoint "$checkpoint"   --
 # Shuffled-prefix requires pre-selected deepseek/raw train features. It is intentionally guarded
 # because full HaluEval train trajectory files are large and may have been cleaned up.
 shuffle_prefix_method="online_scalar_trajectory_v2_shuffled_prefix"
-if [[ -f "$FEATURE_ROOT/deepseek/train.npz" && -f "$FEATURE_ROOT/deepseek/test.npz" ]]; then
+if [[ "$RUN_SHUFFLED_PREFIX" == "1" && -f "$FEATURE_ROOT/deepseek/train.npz" && -f "$FEATURE_ROOT/deepseek/test.npz" ]]; then
   mkdir -p "$FEATURE_ROOT/shuffled_prefix" "$SELECTED_ROOT/$shuffle_prefix_method" "$CHECKPOINT_ROOT/$shuffle_prefix_method" "$RESULT_ROOT/$shuffle_prefix_method"
   for split in train test; do
     if [[ ! -f "$FEATURE_ROOT/shuffled_prefix/${split}.npz" ]]; then
@@ -114,10 +116,10 @@ if [[ -f "$FEATURE_ROOT/deepseek/train.npz" && -f "$FEATURE_ROOT/deepseek/test.n
   fi
   python -m qallmscan.online_generation_analysis     --checkpoint "$checkpoint"     --features "$SELECTED_ROOT/$shuffle_prefix_method/test.npz"     --calibration-features "$SELECTED_ROOT/$shuffle_prefix_method/dev.npz"     --out "$result"     --device "$DEVICE"
 else
-  echo "Skipping shuffled-prefix: $FEATURE_ROOT/deepseek/train.npz or test.npz is missing." >&2
+  echo "Skipping shuffled-prefix: set RUN_SHUFFLED_PREFIX=1 and keep $FEATURE_ROOT/deepseek/train.npz plus test.npz to enable it." >&2
 fi
 
-for baseline in online_uncertainty_only online_length_only online_scalar_only online_scalar_no_length online_trajectory_v2_only; do
+for baseline in online_uncertainty_only online_length_only online_scalar_only online_scalar_no_length online_scalar_trajectory_v2_no_length online_trajectory_v2_only; do
   python -m qallmscan.online_bootstrap_compare     --baseline-checkpoint "$CHECKPOINT_ROOT/$baseline/horizon_logreg_standardized.pt"     --candidate-checkpoint "$CHECKPOINT_ROOT/$PRIMARY_METHOD/horizon_logreg_standardized.pt"     --features "$SELECTED_ROOT/$PRIMARY_METHOD/test.npz"     --baseline-features "$SELECTED_ROOT/$baseline/test.npz"     --candidate-features "$SELECTED_ROOT/$PRIMARY_METHOD/test.npz"     --out "$ANALYSIS_ROOT/bootstrap_${baseline}_vs_${PRIMARY_METHOD}.json"     --device "$DEVICE"     --resample-group question     --num-resamples "$NUM_BOOTSTRAP"
 done
 

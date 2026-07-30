@@ -92,6 +92,7 @@ methods=(
   online_trajectory_v2_only
   online_scalar_no_length
   online_scalar_trajectory_v2
+  online_scalar_trajectory_v2_no_length
 )
 
 for method in "${methods[@]}"; do
@@ -154,7 +155,7 @@ python -m qallmscan.online_generation_analysis \
   --out "$result" \
   --device "$DEVICE"
 
-for baseline in online_uncertainty_only online_length_only online_scalar_only online_scalar_no_length online_trajectory_v2_only; do
+for baseline in online_uncertainty_only online_length_only online_scalar_only online_scalar_no_length online_scalar_trajectory_v2_no_length online_trajectory_v2_only; do
   python -m qallmscan.online_bootstrap_compare \
     --baseline-checkpoint "$CHECKPOINT_ROOT/$baseline/horizon_logreg_standardized.pt" \
     --candidate-checkpoint "$CHECKPOINT_ROOT/$PRIMARY_METHOD/horizon_logreg_standardized.pt" \

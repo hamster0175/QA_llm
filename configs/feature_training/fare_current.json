@@ -1,0 +1,11 @@
+{
+  "description": "FARE-Current: four answer-specific current decoding-state signals only.",
+  "feature_selection": {
+    "use_scoring": false, "use_layer": false, "use_token": false, "use_edge": false,
+    "use_hidden": false, "use_uncertainty": false, "use_direction": false, "use_online": true,
+    "online_feature_names": [
+      "online.last_token_nll", "online.last_token_entropy",
+      "online.last_top1_prob", "online.last_top1_top2_margin"
+    ]
+  }
+}

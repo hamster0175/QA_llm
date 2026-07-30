@@ -44,6 +44,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--device", default="auto")
     parser.add_argument("--curve-bins", type=int, default=20)
     parser.add_argument("--horizons", nargs="*", type=float, default=[0.25, 0.5, 0.75, 1.0])
+    parser.add_argument("--token-checkpoints", nargs="*", type=int, default=[1, 2, 4, 8, 16])
+    parser.add_argument("--case-token-checkpoint", type=int, default=2)
     parser.add_argument("--fixed-fpr", type=float, default=0.1)
     parser.add_argument("--num-cases", type=int, default=10)
     parser.add_argument("--log-level", default="INFO")
@@ -64,6 +66,8 @@ def main(argv: list[str] | None = None) -> int:
         requested_device=args.device,
         curve_bins=args.curve_bins,
         horizons=args.horizons,
+        token_checkpoints=args.token_checkpoints,
+        case_token_checkpoint=args.case_token_checkpoint,
         fixed_fpr=args.fixed_fpr,
         num_cases=args.num_cases,
     )
@@ -81,6 +85,8 @@ def run_online_interpretability(
     requested_device: str = "auto",
     curve_bins: int = 20,
     horizons: list[float] | None = None,
+    token_checkpoints: list[int] | None = None,
+    case_token_checkpoint: int = 2,
     fixed_fpr: float = 0.1,
     num_cases: int = 10,
 ) -> dict[str, Any]:
@@ -104,16 +110,26 @@ def run_online_interpretability(
     enriched_groups = _enrich_group_steps(groups, records, scores, feature_index)
     generations = _load_generation_index(generation_paths or [])
     horizons = [float(value) for value in (horizons or [0.25, 0.5, 0.75, 1.0])]
+    token_checkpoints = sorted({int(value) for value in (token_checkpoints or [1, 2, 4, 8, 16])})
+    if any(value <= 0 for value in token_checkpoints) or case_token_checkpoint <= 0:
+        raise ValueError("token checkpoints must be positive integers")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     curve_rows = _trajectory_curve_rows(enriched_groups, curve_bins=curve_bins)
     horizon_rows = _horizon_rows(enriched_groups, horizons=horizons)
-    threshold = _resolve_alert_threshold(result=result, groups=enriched_groups, fixed_fpr=fixed_fpr)
+    token_curve_rows = _fixed_token_curve_rows(enriched_groups, token_checkpoints=token_checkpoints)
+    threshold = _resolve_token_alert_threshold(
+        result=result,
+        groups=enriched_groups,
+        fixed_fpr=fixed_fpr,
+        checkpoint=case_token_checkpoint,
+    )
     case_rows = _case_studies(
         enriched_groups,
         generations=generations,
         threshold=threshold,
-        horizon=0.25,
+        horizon=1.0,
+        token_checkpoint=case_token_checkpoint,
         num_cases=num_cases,
     )
 
@@ -121,6 +137,10 @@ def run_online_interpretability(
     (out_dir / "trajectory_curves.json").write_text(json.dumps(curve_rows, ensure_ascii=False, indent=2), encoding="utf-8")
     _write_table(out_dir / "horizon_summary.csv", horizon_rows)
     (out_dir / "horizon_summary.json").write_text(json.dumps(horizon_rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_table(out_dir / "fixed_token_curves.csv", token_curve_rows)
+    (out_dir / "fixed_token_curves.json").write_text(
+        json.dumps(token_curve_rows, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     with (out_dir / "case_studies.jsonl").open("w", encoding="utf-8") as handle:
         for row in case_rows:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -132,11 +152,14 @@ def run_online_interpretability(
         "num_step_rows": len(records),
         "curve_bins": int(curve_bins),
         "horizons": horizons,
+        "token_checkpoints": token_checkpoints,
+        "case_token_checkpoint": int(case_token_checkpoint),
         "fixed_fpr": float(fixed_fpr),
         "alert_threshold": float(threshold),
         "outputs": {
             "trajectory_curves": str(out_dir / "trajectory_curves.csv"),
             "horizon_summary": str(out_dir / "horizon_summary.csv"),
+            "fixed_token_curves": str(out_dir / "fixed_token_curves.csv"),
             "case_studies": str(out_dir / "case_studies.jsonl"),
         },
     }
@@ -236,6 +259,57 @@ def _horizon_rows(groups: dict[str, dict[str, Any]], *, horizons: list[float]) -
     return rows
 
 
+def _fixed_token_curve_rows(
+    groups: dict[str, dict[str, Any]], *, token_checkpoints: list[int]
+) -> list[dict[str, Any]]:
+    """Summarize causal risk/uncertainty at fixed generated-token checkpoints.
+
+    Answers that have already completed at a checkpoint are excluded. This
+    avoids using final answer length to construct an apparently early signal.
+    """
+    rows: list[dict[str, Any]] = []
+    total = len(groups)
+    for checkpoint in token_checkpoints:
+        for label in [0, 1]:
+            values: dict[str, list[float]] = defaultdict(list)
+            eligible = 0
+            for group in groups.values():
+                if int(group["label"]) != label:
+                    continue
+                ordered = sorted(group["steps"], key=lambda step: int(step["step_index"]))
+                final_step = max(int(step["step_index"]) for step in ordered)
+                if final_step <= checkpoint:
+                    continue
+                prefix = [step for step in ordered if int(step["step_index"]) <= checkpoint]
+                if not prefix:
+                    continue
+                eligible += 1
+                values["risk_last"].append(float(prefix[-1]["score"]))
+                values["risk_max"].append(float(max(step["score"] for step in prefix)))
+                values["risk_top3_mean"].append(
+                    float(np.mean(sorted((float(step["score"]) for step in prefix), reverse=True)[:3]))
+                )
+                values["lead_tokens"].append(float(final_step - checkpoint))
+                for metric_name in _CURVE_METRICS:
+                    if metric_name == "risk":
+                        continue
+                    metric = prefix[-1].get("feature_values", {}).get(metric_name)
+                    if metric is not None:
+                        values[metric_name].append(float(metric))
+            row: dict[str, Any] = {
+                "token_checkpoint": int(checkpoint),
+                "label": int(label),
+                "eligible_answers": int(eligible),
+                "coverage_all_answers": float(eligible / max(total, 1)),
+            }
+            for name, metric_values in values.items():
+                arr = np.asarray(metric_values, dtype=np.float64)
+                row[f"{name}_mean"] = float(arr.mean()) if arr.size else None
+                row[f"{name}_std"] = float(arr.std()) if arr.size else None
+            rows.append(row)
+    return rows
+
+
 def _resolve_alert_threshold(result: dict[str, Any], groups: dict[str, dict[str, Any]], *, fixed_fpr: float) -> float:
     key = f"{fixed_fpr:.2f}"
     candidate = result.get("fixed_fpr_alerts", {}).get("0.25", {}).get(key, {})
@@ -245,17 +319,35 @@ def _resolve_alert_threshold(result: dict[str, Any], groups: dict[str, dict[str,
     return float(metrics["threshold"])
 
 
+def _resolve_token_alert_threshold(
+    *, result: dict[str, Any], groups: dict[str, dict[str, Any]], fixed_fpr: float, checkpoint: int
+) -> float:
+    candidate = result.get("fixed_token_alerts", {}).get(str(checkpoint), {}).get(f"{fixed_fpr:.2f}", {})
+    if "threshold" in candidate:
+        return float(candidate["threshold"])
+    # Older result files do not contain fixed-token calibration. Fall back to
+    # the fraction threshold, but make that behavior visible in summary data.
+    return _resolve_alert_threshold(result=result, groups=groups, fixed_fpr=fixed_fpr)
+
+
 def _case_studies(
     groups: dict[str, dict[str, Any]],
     *,
     generations: dict[str, dict[str, Any]],
     threshold: float,
     horizon: float,
+    token_checkpoint: int | None = None,
     num_cases: int,
 ) -> list[dict[str, Any]]:
     candidates: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for group_id, group in groups.items():
-        steps = [step for step in group["steps"] if float(step["prefix_fraction"]) <= horizon] or [group["steps"][0]]
+        if token_checkpoint is not None:
+            if max(int(step["step_index"]) for step in group["steps"]) <= token_checkpoint:
+                continue
+            steps = [step for step in group["steps"] if int(step["step_index"]) <= token_checkpoint]
+        else:
+            steps = [step for step in group["steps"] if float(step["prefix_fraction"]) <= horizon]
+        steps = steps or [group["steps"][0]]
         early_max = max(float(step["score"]) for step in steps)
         full_max = max(float(step["score"]) for step in group["steps"])
         label = int(group["label"])
@@ -295,6 +387,7 @@ def _case_studies(
                 "source_question_id": group.get("question_group_id"),
                 "label": label,
                 "early_horizon": float(horizon),
+                "early_token_checkpoint": int(token_checkpoint) if token_checkpoint is not None else None,
                 "alert_threshold": float(threshold),
                 "early_max_score": float(early_max),
                 "full_max_score": float(full_max),

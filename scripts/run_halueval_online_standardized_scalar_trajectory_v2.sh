@@ -5,6 +5,7 @@ MODEL_CONFIG=${MODEL_CONFIG:-configs/llama2_7b.yaml}
 DETECTOR_CONFIG=${DETECTOR_CONFIG:-configs/detector_horizon_logreg_standardized.yaml}
 DEVICE=${DEVICE:-cuda}
 DTYPE=${DTYPE:-float16}
+PROMPT_STYLE=${PROMPT_STYLE:-qa}
 MAX_NEW_TOKENS=${MAX_NEW_TOKENS:-64}
 BATCH_SIZE=${BATCH_SIZE:-4}
 SAVE_EVERY_BATCHES=${SAVE_EVERY_BATCHES:-25}
@@ -38,6 +39,7 @@ for split in train test; do
     --generations-out "$GEN_ROOT/${split}.jsonl" \
     --device "$DEVICE" \
     --dtype "$DTYPE" \
+    --prompt-style "$PROMPT_STYLE" \
     --max-new-tokens "$MAX_NEW_TOKENS" \
     --capture-every 1 \
     --num-generations 1 \
